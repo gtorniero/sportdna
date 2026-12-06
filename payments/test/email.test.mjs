@@ -46,3 +46,13 @@ test('e-mail traz link para reabrir o relatório (respostas no fragmento); resum
  const o=await worker.fetch(new Request('https://api.example/orders/'+id,{headers:{Origin:origin,Authorization:'Bearer '+token}}),env);
  assert.ok(Number.isFinite((await o.json()).createdAt));
 });
+test('Pix: o Mercado Pago não devolve o e-mail; o relatório vai ao e-mail informado no Pix',async()=>{
+ const pid='ORD-unit',pixId='72b8a5b2-0000-4000-8000-0000000000aa';
+ sqlite.prepare('INSERT INTO orders(id,token_hash,product,provider,amount,mode,provider_id,state,created_at) VALUES (?,?,?,?,?,?,?,?,?)').run(pixId,await digest(token),'racket-report','mercadopago',1999,'test',pid,'paid',Date.now());
+ const e={...env,MP_TOKEN:'TEST-unit',MP_TEST_CREDENTIALS_CONFIRMED:'true',MP_WEBHOOK_SECRET:'fixture'};
+ provider={id:pid,external_reference:pixId,country_code:'BRA',total_amount:'19.99',status:'processed',status_detail:'accredited',live_mode:false,transactions:{payments:[{amount:'19.99',status:'processed',status_detail:'accredited',payment_method:{id:'pix'}}]}};
+ const send=()=>worker.fetch(new Request('https://api.example/orders/'+pixId+'/email',{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({report:text})}),e);
+ assert.equal((await send()).status,409);assert.equal(messages.length,0); // sem e-mail guardado (pedidos antigos)
+ sqlite.exec('CREATE TABLE IF NOT EXISTS order_emails(order_id TEXT PRIMARY KEY,email TEXT NOT NULL)');sqlite.prepare('INSERT INTO order_emails VALUES (?,?)').run(pixId,'pix-qa@example.com');
+ const r=await send();assert.equal(r.status,200);assert.deepEqual(messages[0].to,['pix-qa@example.com']);
+});
