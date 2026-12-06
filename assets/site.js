@@ -430,6 +430,7 @@ function privacy(){
       <h2>O que guardamos e por quê</h2>
       <ul>
         <li><b>Pedidos:</b> identificador do pedido, produto, valor, meio de pagamento, situação, o código Pix ou o link do checkout gerado e um resumo criptográfico do código de acesso. Servem para confirmar o pagamento e liberar o relatório.</li>
+        <li><b>Pix:</b> o e-mail informado no pagamento, junto do pedido, para enviar o relatório.</li>
         <li><b>Código promocional:</b> o e-mail informado, junto com o resgate do código.</li>
         <li><b>Envio do relatório por e-mail:</b> só o registro de que o envio foi pedido, para evitar repetição.</li>
         <li><b>Proteção contra abuso:</b> uma contagem de tentativas de pagamento e de códigos promocionais ligada a um resumo criptográfico do endereço IP, nunca ao IP em si. Ela é apagada em 24 horas.</li>
@@ -474,7 +475,7 @@ function privacy(){
       <h2>Pagamento e e-mail</h2>
       <ul>
         <li>O relatório é pago uma vez, no valor exibido antes de você escolher o meio de pagamento: cartão pelo Stripe ou Pix pelo Mercado Pago.</li>
-        <li>No cartão, o Stripe pede o seu e-mail no checkout dele. No Pix, o e-mail que você informa é repassado ao Mercado Pago. Não guardamos esse e-mail no nosso banco; quando precisamos dele, consultamos o Stripe ou o Mercado Pago.</li>
+        <li>No cartão, o Stripe pede o seu e-mail no checkout dele. No Pix, o e-mail que você informa é repassado ao Mercado Pago e também fica guardado junto do pedido, só para entregarmos o relatório, porque o Mercado Pago não o devolve na consulta. No cartão, não guardamos o e-mail: quando precisamos dele, consultamos o Stripe.</li>
         <li>Depois do pagamento, enviamos o relatório ao e-mail da compra, e você pode pedir o reenvio. O texto e o PDF do relatório passam pelo nosso servidor e pelo serviço de e-mail Resend e vão só para o e-mail da compra. Não guardamos o relatório. O e-mail traz um link que abre o relatório de novo em qualquer navegador. As suas respostas vão dentro do próprio link, não ficam no nosso servidor. Quem tiver o link consegue abrir o relatório, então não o compartilhe.</li>
         <li>No SURF DNA, a mensagem para o especialista parceiro só sai se você abrir o WhatsApp e apertar enviar. Ela leva as suas respostas (na prévia grátis, sem a prancha calculada) e um código de referência que não identifica você.</li>
       </ul>

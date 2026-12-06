@@ -52,7 +52,9 @@ async function refresh(o,env,force=false) {
  if(state==='paid'&&env.META_CAPI_ENABLED==='true'&&env.META_EMAIL_MATCHING==='true'){try{await bindEmail(env.DB,'sportdna',o.id,o.provider==='stripe'?value.customer_details?.email:value.payer?.email)}catch{console.warn('meta_match_capture_failed')}}
  // Always fail closed; a stale paid flag must not survive a mismatched provider response.
  await env.DB.prepare('UPDATE orders SET state=?,checked_at=? WHERE id=?').bind(state,Date.now(),o.id).run();
- return {...o,state,recipientEmail:o.provider==='stripe'?value.customer_details?.email:value.payer?.email};
+ let recipientEmail=o.provider==='stripe'?value.customer_details?.email:value.payer?.email;
+ if(!recipientEmail&&o.provider==='mercadopago'){try{recipientEmail=(await env.DB.prepare('SELECT email FROM order_emails WHERE order_id=?').bind(o.id).first())?.email}catch{/* tabela ainda não criada */}}
+ return {...o,state,recipientEmail};
 }
 /* Cupom de desconto (ex.: ARBO50, 50% no relatório RACKET DNA). Fica no banco do SPORT DNA, só o hash do código.
    O servidor calcula o valor com desconto (arredondado para baixo) e é esse valor que vai para a Stripe ou o Mercado Pago. */
@@ -100,6 +102,9 @@ async function create(request,env) {
   else if(discount) await env.DB.prepare('INSERT INTO orders(id,token_hash,product,provider,amount,mode,discount,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(b.id,hash,b.product,b.provider,amountDue,env.PAYMENTS_MODE,discount.percent,Date.now()).run();
   else await env.DB.prepare('INSERT INTO orders(id,token_hash,product,provider,amount,mode,created_at) VALUES (?,?,?,?,?,?,?)').bind(b.id,hash,b.product,b.provider,product.amount,env.PAYMENTS_MODE,Date.now()).run();
  }
+ // A consulta de pedido do Mercado Pago não devolve o e-mail do pagador: guardamos o e-mail informado no Pix para entregar o relatório.
+ if(b.provider==='mercadopago'){await env.DB.prepare('CREATE TABLE IF NOT EXISTS order_emails(order_id TEXT PRIMARY KEY,email TEXT NOT NULL)').bind().run();
+  await env.DB.prepare('INSERT OR IGNORE INTO order_emails(order_id,email) VALUES (?,?)').bind(b.id,String(b.email).trim().toLowerCase()).run()}
  let id,url=null,code=null,image=null;
  if(b.provider==='stripe') {
   const path=product.markets?product.markets[b.market]:product.path;
