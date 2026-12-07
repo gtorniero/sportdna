@@ -1,6 +1,6 @@
 const encoder = new TextEncoder();
 export const catalog = Object.freeze({
- 'racket-report': {amount:1999, name:'Relatório RACKET DNA', path:'racket', stripeTestPrice:'price_1UXQc8134hMOoEZVeFvwBWWH'},
+ 'racket-report': {amount:2499, name:'Relatório RACKET DNA', path:'racket', stripeTestPrice:'price_1UXQc8134hMOoEZVeFvwBWWH'},
  'surf-report': {amount:1999, name:'Relatório SURF DNA', path:'surf', stripeTestPrice:'price_1UXQcC134hMOoEZVMG1XhvLs'},
  'run-report': {amount:999, name:'Relatório RUN DNA', path:'run', stripeTestPrice:'price_1UXQcG134hMOoEZVNKn0DNnj'},
  'racket-comparator': {amount:499, name:'Comparador RACKET DNA', path:'racket', stripeTestPrice:'price_1UXQcL134hMOoEZV0yLYBnVF'},

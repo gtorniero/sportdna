@@ -8,7 +8,7 @@ const order={id:'81f87685-15e9-42b9-8074-6f13b94597ab',product:'racket-report',p
 const session={id:'cs_unit',client_reference_id:order.id,metadata:{sportdna_product:order.product},amount_total:1999,currency:'brl',livemode:false,payment_status:'paid',status:'complete'};
 const mpOrder={...order,provider_id:'ORD123'};
 const pix={id:'ORD123',external_reference:order.id,total_amount:'19.99',country_code:'BRA',status:'processed',status_detail:'accredited',transactions:{payments:[{amount:'19.99',status:'processed',status_detail:'accredited',payment_method:{id:'pix'}}]}};
-test('preserves the four existing prices in integer cents',()=>assert.deepEqual(Object.values(catalog).filter(x=>!x.markets).map(x=>[x.amount,x.currency||'brl']),[[1999,'brl'],[1999,'brl'],[999,'brl'],[499,'brl']]));
+test('preserves the four existing prices in integer cents',()=>assert.deepEqual(Object.values(catalog).filter(x=>!x.markets).map(x=>[x.amount,x.currency||'brl']),[[2499,'brl'],[1999,'brl'],[999,'brl'],[499,'brl']]));
 test('Stripe requires paid status and exact order/product/amount/currency/mode',()=>{
  assert.equal(stripeState(session,order),'paid');
  for(const patch of [{payment_status:'unpaid'},{status:'open'},{amount_total:999},{currency:'usd'},{livemode:true},{id:'other'},{client_reference_id:'other'},{metadata:{sportdna_product:'run-report'}}]) assert.notEqual(stripeState({...session,...patch},order),'paid');
@@ -69,7 +69,7 @@ test('creation uses server catalog, provider idempotency and does not transmit q
  const oldFetch=globalThis.fetch;let calls=0;
  globalThis.fetch=async(url,init)=>{calls++;if(init.method==='GET')return new Response(JSON.stringify(session),{headers:{'Content-Type':'application/json'}});assert.match(String(url),/checkout\/sessions/);assert.ok(String(init.body).includes(catalog[order.product].stripeTestPrice));assert.ok(!String(init.body).includes('not-for-provider'));assert.equal(new Headers(init.headers).get('Idempotency-Key'),order.id);return new Response(JSON.stringify({id:'cs_unit',livemode:false,url:'https://checkout.stripe.com/c/pay/unit'}),{headers:{'Content-Type':'application/json'}})};
  try{
-  for(let i=0;i<2;i++){const r=await worker.fetch(req('/orders',{method:'POST',body:JSON.stringify(body)}),e);assert.equal(r.status,200);assert.equal((await r.json()).amount,1999)}
+  for(let i=0;i<2;i++){const r=await worker.fetch(req('/orders',{method:'POST',body:JSON.stringify(body)}),e);assert.equal(r.status,200);assert.equal((await r.json()).amount,2499)}
   assert.equal(calls,2); // second call only reconciles the existing session; never creates a second one
   const r=await worker.fetch(req('/orders',{method:'POST',body:JSON.stringify({...body,product:'run-report'})}),e);assert.equal(r.status,409);
  }finally{globalThis.fetch=oldFetch}
@@ -90,7 +90,7 @@ test('signed duplicate Stripe notifications reconcile the stored order only',asy
 test('live Stripe uses explicit live keys and server price; stored orders cannot cross modes',async()=>{
  const e={...env(),PAYMENTS_MODE:'live',STRIPE_LIVE_KEY:'rk_live_unit',STRIPE_LIVE_WEBHOOK_SECRET:'live-hook'};
  const oldFetch=globalThis.fetch;let calls=0;
- globalThis.fetch=async(url,init)=>{calls++;const p=new URLSearchParams(init.body);assert.equal(new Headers(init.headers).get('Authorization'),'Bearer rk_live_unit');assert.equal(p.get('line_items[0][price_data][unit_amount]'),'1999');assert.equal(p.get('allowed_payment_method_types[0]'),'card');return new Response(JSON.stringify({id:'cs_live_unit',livemode:true,url:'https://checkout.stripe.com/c/pay/unit'}),{headers:{'Content-Type':'application/json'}})};
+ globalThis.fetch=async(url,init)=>{calls++;const p=new URLSearchParams(init.body);assert.equal(new Headers(init.headers).get('Authorization'),'Bearer rk_live_unit');assert.equal(p.get('line_items[0][price_data][unit_amount]'),'2499');assert.equal(p.get('allowed_payment_method_types[0]'),'card');return new Response(JSON.stringify({id:'cs_live_unit',livemode:true,url:'https://checkout.stripe.com/c/pay/unit'}),{headers:{'Content-Type':'application/json'}})};
  const body={id:order.id,token:'a'.repeat(64),product:order.product,provider:'stripe',amount:1};
  try{
   const r=await worker.fetch(req('/orders',{method:'POST',body:JSON.stringify(body)}),e);assert.equal(r.status,200);assert.equal((await r.json()).mode,'live');assert.equal(calls,1);
@@ -105,7 +105,7 @@ test('live Pix rejects sandbox responses',()=>{
 });
 test('live Pix uses its own token and omits sandbox approval marker',async()=>{
  const e={...env(),PAYMENTS_MODE:'live',MP_LIVE_TOKEN:'live-mp-unit',MP_LIVE_WEBHOOK_SECRET:'live-mp-hook'};const oldFetch=globalThis.fetch;
- globalThis.fetch=async(url,init)=>{assert.equal(init.headers.Authorization,'Bearer live-mp-unit');const b=JSON.parse(init.body);assert.equal(b.payer.first_name,undefined);assert.equal(b.total_amount,'19.99');return new Response(JSON.stringify({...pix,id:'ORDLIVEUNIT',status:'action_required',transactions:{payments:[{payment_method:{id:'pix',qr_code:'unit-pix'}}]}}),{headers:{'Content-Type':'application/json'}})};
+ globalThis.fetch=async(url,init)=>{assert.equal(init.headers.Authorization,'Bearer live-mp-unit');const b=JSON.parse(init.body);assert.equal(b.payer.first_name,undefined);assert.equal(b.total_amount,'24.99');return new Response(JSON.stringify({...pix,id:'ORDLIVEUNIT',status:'action_required',transactions:{payments:[{payment_method:{id:'pix',qr_code:'unit-pix'}}]}}),{headers:{'Content-Type':'application/json'}})};
  try{const r=await worker.fetch(req('/orders',{method:'POST',body:JSON.stringify({id:order.id,token:'a'.repeat(64),product:order.product,provider:'mercadopago',email:'unit@example.com'})}),e);assert.equal(r.status,200);assert.equal((await r.json()).pixCode,'unit-pix')}finally{globalThis.fetch=oldFetch}
 });
 

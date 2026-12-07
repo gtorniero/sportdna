@@ -70,10 +70,10 @@ class SEO(unittest.TestCase):
    self.assertNotIn('R$ 19,90',text);self.assertNotIn('R$ 34,90',text)
    if key.startswith('a-'):self.assertIn('"@type":"Article"',text)
  def test_prices(self):
-  for app,price in [('surf','19,99'),('racket','19,99'),('run','9,99')]:
+  for app,price in [('surf','19,99'),('racket','24,99'),('run','9,99')]:
    text=(ROOT/f'{app}/index.html').read_text()
    self.assertIn('R$ '+price,text)
-  self.assertIn('isCmp?4.99:19.99',(ROOT/'racket/index.html').read_text())
+  self.assertIn('isCmp?4.99:24.99',(ROOT/'racket/index.html').read_text())
  def test_lastmod_titles_social_and_schema(self):
   tree=ET.parse(ROOT/'sitemap.xml');entries=tree.findall('.//{*}url')
   dates=json.loads((ROOT/'seo.dates.json').read_text())
