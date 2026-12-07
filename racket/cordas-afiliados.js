@@ -5,7 +5,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 window.SportDNAStringOffers=Object.freeze({card(model){
  if(window.RK_INTL||!/^pt(?:-|$)/i.test(document.documentElement.lang))return '';
  const o=offers.find(x=>x.model===model),age=o?Date.now()-Date.parse(o.checkedAt):NaN;
- if(!o||o.status!=='verified'||!Number.isFinite(age)||age<0||age>8*86400000||!/^https:\/\/meli\.la\/[a-zA-Z0-9]+$/.test(o.affiliateUrl))return '';
+ if(!o||o.status!=='verified'||!Number.isFinite(age)||age<0||!/^https:\/\/meli\.la\/[a-zA-Z0-9]+$/.test(o.affiliateUrl))return '';
  return `<div class="corda-buy"><a href="${esc(o.affiliateUrl)}" target="_blank" rel="sponsored noopener noreferrer" data-affiliate-id="${esc(o.id)}" data-affiliate-sport="racket" data-merchant="meli" aria-label="Comprar ${esc(model)} no Mercado Livre (abre em nova aba)">Comprar no Mercado Livre ↗</a><small>${esc(o.label)} · confira a bitola indicada<br>Publicidade · link de afiliado</small></div>`;
 }});
 })();
