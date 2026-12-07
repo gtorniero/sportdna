@@ -1,4 +1,4 @@
-/* Offers never enter scoring. Only fresh, verified offers are rendered. Meli CTAs preserve official affiliate links. */
+/* Offers never enter scoring. Only verified offers are rendered. Verification dates do not expire official Meli links. Meli CTAs preserve official affiliate links. */
 /* card de compra limpo (nov/2026): cores do app (--ball) */
 (()=>{if(typeof document==='undefined'||document.getElementById('affcss'))return;const st=document.createElement('style');st.id='affcss';st.textContent=`.affcard{margin-top:14px;padding:14px;border-radius:16px;background:var(--surface,#fff);border:1px solid var(--line,#ccd);display:flex;flex-direction:column;gap:10px}
 .affhead{margin:0;font-size:13px;font-weight:600;color:var(--muted,#4A6570)}
@@ -19,7 +19,7 @@ const data=window.SPORTDNA_AFFILIATE_OFFERS||{offers:[]};
 const approvedPhotos=window.SPORTDNA_REPORT_PHOTOS?.photos||[];
 const merchants={meli:{name:'Mercado Livre',hosts:['www.mercadolivre.com.br','produto.mercadolivre.com.br','mercadolivre.com.br']},nike:{name:'Nike',hosts:['www.nike.com.br','nike.com.br']}};
 const buyUrl=o=>(o.merchant||'meli')==='meli'?o.affiliateUrl:o.purchaseUrl;
-function valid(o){try{const u=new URL(buyUrl(o)),m=merchants[o.merchant||'meli'];return !!m&&o.status==='verified'&&u.protocol==='https:'&&!u.username&&!u.password&&((o.merchant||'meli')==='meli'?(u.hostname==='meli.la'&&/^\/[A-Za-z0-9]+$/.test(u.pathname)&&!u.search&&!u.hash):(m.hosts.includes(u.hostname)&&/\.html$/.test(u.pathname)))&&Number.isFinite(Date.parse(o.checkedAt))&&Date.now()-Date.parse(o.checkedAt)>=0&&Date.now()-Date.parse(o.checkedAt)<=8*86400000;}catch{return false}}
+function valid(o){try{const u=new URL(buyUrl(o)),m=merchants[o.merchant||'meli'];return !!m&&o.status==='verified'&&u.protocol==='https:'&&!u.username&&!u.password&&((o.merchant||'meli')==='meli'?(u.hostname==='meli.la'&&/^\/[A-Za-z0-9]+$/.test(u.pathname)&&!u.search&&!u.hash):(m.hosts.includes(u.hostname)&&/\.html$/.test(u.pathname)))&&Number.isFinite(Date.parse(o.checkedAt))&&Date.now()-Date.parse(o.checkedAt)>=0&&((o.merchant||'meli')==='meli'||Date.now()-Date.parse(o.checkedAt)<=8*86400000);}catch{return false}}
 function offerPhoto(offer){
  if((offer.merchant||'meli')!=='meli'||offer.imageSource!=='affiliate-tool')return '';
  if(!/^MLB[0-9]+$/.test(offer.id)||offer.imageUrl!=='/assets/products/'+offer.id+'.webp')return '';
