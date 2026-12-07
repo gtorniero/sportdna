@@ -1,0 +1,21 @@
+# Publica o site SPORT DNA no Cloudflare Workers (sportdna-site), nunca no GitHub Pages.
+# Só roda quando alguém aciona (Actions > Publicar site (Cloudflare) > Run workflow).
+# Precisa do segredo CLOUDFLARE_API_TOKEN (modelo "Edit Cloudflare Workers").
+name: Publicar site (Cloudflare)
+on:
+  workflow_dispatch:
+concurrency: publicar-site
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/package-site.mjs
+      - run: npx --yes wrangler@4 deploy -c wrangler.site.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
