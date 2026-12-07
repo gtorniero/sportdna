@@ -26,7 +26,7 @@ test('all displayed products exactly match server amounts and names',()=>{
  assert.deepEqual(Object.keys(products).sort(),Object.keys(catalog).filter(k=>!catalog[k].markets).sort()); // produto em inglês (USD) fica fora do checkout brasileiro
  for(const [id,p] of Object.entries(products)){assert.equal(p.amount,catalog[id].amount,id);assert.equal(p.name,catalog[id].name,id)}
 });
-for(const [id,price] of [['racket-report','19,99'],['surf-report','19,99'],['run-report','9,99'],['racket-comparator','4,99']]){
+for(const [id,price] of [['racket-report','24,99'],['surf-report','19,99'],['run-report','9,99'],['racket-comparator','4,99']]){
  test(`checkout identifies ${id} and its full one-time price before a provider is selected`,()=>{
   const {context,nodes}=environment();assert.equal(context.window.SportDNAPayments.open(id),true);
   assert.equal(nodes.find(x=>x.id==='payment-product-summary').textContent,catalog[id].name);
@@ -38,7 +38,7 @@ test('unknown product is handled without falling back to the legacy simulated ch
 
 test('a provider order with a different amount never offers a payment link',async()=>{
  const {context,nodes}=environment();
- context.fetch=async(_url,options)=>({ok:true,json:async()=>({...JSON.parse(options.body),amount:2499,currency:'BRL',mode:'live',state:'pending',checkoutUrl:'https://checkout.stripe.com/test'})});
+ context.fetch=async(_url,options)=>({ok:true,json:async()=>({...JSON.parse(options.body),amount:2999,currency:'BRL',mode:'live',state:'pending',checkoutUrl:'https://checkout.stripe.com/test'})});
  context.window.SportDNAPayments.open('racket-report');
  nodes.find(x=>x.tag==='button'&&x.provider==='stripe').onclick();
  await nodes.find(x=>x.id==='paymentGo').onclick();
@@ -50,13 +50,13 @@ test('a provider order with a different amount never offers a payment link',asyn
 test('accepted checkout and confirmed status call measurement hooks without exposing answers',async()=>{
  const calls=[];let unlocked=0;
  const {context,nodes}=environment({unlock:()=>unlocked++,measure:{checkout:o=>calls.push(['checkout',o]),purchase:o=>calls.push(['purchase',o])}});
- let pending;context.fetch=async(_url,options)=>{if(options.method==='POST')pending=JSON.parse(options.body);return {ok:true,json:async()=>({id:pending.id,product:pending.product,amount:1999,provider:'stripe',currency:'BRL',mode:'live',state:options.method==='POST'?'pending':'paid',checkoutUrl:'https://checkout.stripe.com/fixture',measurement:{transaction_id:'a'.repeat(64),value:19.99,currency:'BRL',sport:'racket',product:'racket-report'}})}};
+ let pending;context.fetch=async(_url,options)=>{if(options.method==='POST')pending=JSON.parse(options.body);return {ok:true,json:async()=>({id:pending.id,product:pending.product,amount:2499,provider:'stripe',currency:'BRL',mode:'live',state:options.method==='POST'?'pending':'paid',checkoutUrl:'https://checkout.stripe.com/fixture',measurement:{transaction_id:'a'.repeat(64),value:24.99,currency:'BRL',sport:'racket',product:'racket-report'}})}};
  context.window.SportDNAPayments.open('racket-report');nodes.find(x=>x.tag==='button'&&x.provider==='stripe').onclick();await nodes.find(x=>x.id==='paymentGo').onclick();await new Promise(setImmediate);
  assert.deepEqual(calls.map(x=>x[0]),['checkout','purchase']);assert.equal(unlocked,1);assert(!JSON.stringify(calls).includes('answers'));
 });
 test('optional measurement failure cannot block the paid access',async()=>{
  let unlocked=0;const {context,nodes}=environment({unlock:()=>unlocked++,measure:{checkout(){throw Error('optional offline')},purchase(){throw Error('optional offline')}}});
- let pending;context.fetch=async(_url,options)=>{if(options.method==='POST')pending=JSON.parse(options.body);return {ok:true,json:async()=>({id:pending.id,product:pending.product,amount:1999,provider:'stripe',currency:'BRL',mode:'live',state:options.method==='POST'?'pending':'paid',checkoutUrl:'https://checkout.stripe.com/fixture'})}};
+ let pending;context.fetch=async(_url,options)=>{if(options.method==='POST')pending=JSON.parse(options.body);return {ok:true,json:async()=>({id:pending.id,product:pending.product,amount:2499,provider:'stripe',currency:'BRL',mode:'live',state:options.method==='POST'?'pending':'paid',checkoutUrl:'https://checkout.stripe.com/fixture'})}};
  context.window.SportDNAPayments.open('racket-report');nodes.find(x=>x.tag==='button'&&x.provider==='stripe').onclick();await nodes.find(x=>x.id==='paymentGo').onclick();await new Promise(setImmediate);assert.equal(unlocked,1);
 });
 
@@ -84,13 +84,13 @@ test('network failure, timeout, HTML error page and server error are classified,
 test('Safari 15 without AbortSignal.timeout and crypto.randomUUID still creates a valid order',async()=>{
  const legacyCrypto={getRandomValues:a=>globalThis.crypto.getRandomValues(a)};
  const env=environment({context:{AbortSignal:{},crypto:legacyCrypto}});let body,signal;
- env.context.fetch=async(_url,options)=>{body=JSON.parse(options.body);signal=options.signal;return {ok:true,json:async()=>({id:body.id,product:'racket-report',amount:1999,provider:'stripe',currency:'BRL',mode:'live',state:'pending',checkoutUrl:'https://checkout.stripe.com/fixture'})}};
+ env.context.fetch=async(_url,options)=>{body=JSON.parse(options.body);signal=options.signal;return {ok:true,json:async()=>({id:body.id,product:'racket-report',amount:2499,provider:'stripe',currency:'BRL',mode:'live',state:'pending',checkoutUrl:'https://checkout.stripe.com/fixture'})}};
  await pay(env,'stripe');
  assert.match(body.id,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);assert.ok(signal&&typeof signal.aborted==='boolean');
  assert.equal(env.nodes.find(x=>x.id==='paymentStatus').textContent.includes('neste navegador'),false);
 });
 // Cupom de desconto: só libera com o valor que o próprio cliente recalcula a partir do percentual.
-for(const [label,patch,ok] of [['50% coupon',{amount:999,discount:50},1],['amount not matching the percent',{amount:500,discount:50},0],['discount above 90%',{amount:99,discount:95},0],['cheaper without discount',{amount:999},0]])
+for(const [label,patch,ok] of [['50% coupon',{amount:1249,discount:50},1],['amount not matching the percent',{amount:500,discount:50},0],['discount above 90%',{amount:99,discount:95},0],['cheaper without discount',{amount:999},0]])
  test(`paid order with ${label} ${ok?'unlocks':'never unlocks'}`,async()=>{
   let unlocked=0;const {context,nodes}=environment({unlock:()=>unlocked++});let pending;
   context.fetch=async(_url,options)=>{if(options.method==='POST')pending=JSON.parse(options.body);return {ok:true,json:async()=>({id:pending.id,product:pending.product,provider:'stripe',currency:'BRL',mode:'live',state:options.method==='POST'?'pending':'paid',checkoutUrl:'https://checkout.stripe.com/x',...patch})}};

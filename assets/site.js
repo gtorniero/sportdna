@@ -33,11 +33,11 @@ const AREAS = {
     h1:`A raquete certa para o seu jogo e para o seu <span class="hl">braço</span>.`,
     lede:"Peso, balanço, swingweight, rigidez, cabeça e padrão de cordas. O teste cruza suas respostas com a ficha técnica de cada raquete e mostra a análise inteira antes de você pagar.",
     quiz:"racket/",
-    facts:[["183","raquetes no catálogo"],["18 a 27","perguntas"],["R$ 19,99","relatório"]],
+    facts:[["183","raquetes no catálogo"],["18 a 27","perguntas"],["R$ 24,99","relatório"]],
     vin:["Idade e força","Dor no braço","Medida da mão","Nível e frequência","Estilo, topspin e swing","Onde você erra","Raquete atual e sensação","Orçamento e corda"],
     vout:["Peso","Balanço","Swingweight","Rigidez (RA)","Cabeça","Padrão","Corda e tensão","Grip"],
     inside:[["Raquete ideal com DNA Score","Marca, modelo e as seis especificações que importam."],["Índice Conforto no braço","Rigidez, peso e balanço avaliados para quem sente o braço."],["Comparação com a sua raquete","A diferença traduzida em sensação: mais solta, mais macia."],["Corda, tensão e grip","Para a nova raquete e para a que você já tem."],["Comparador e reteste","Comparador ilimitado, reteste grátis em 90 dias e 7 dias para desistir."]],
-    price:[["R$ 19,99","Relatório completo"]],
+    price:[["R$ 24,99","Relatório completo"]],
     engine:{title:"Não é palpite. É um motor calibrado com 379 recomendações de especialistas.",
       lede:"Indicações de especialistas em português, inglês e espanhol viraram perfis do questionário e rodaram no motor. Os pesos foram ajustados e conferidos em casos guardados à parte, com travas para não piorar a segurança do braço nem estourar o seu orçamento.",
       stats:[["670","avaliações de testadores e de sites especializados"],["44","variáveis cruzadas: respostas, ficha técnica e índices"],["21","estudos científicos sobre raquete e braço"],["379","recomendações de especialistas, em 3 idiomas"],["3.000","perfis simulados para conferir segurança e viés"],["183","raquetes com specs medidas"]],
@@ -191,7 +191,7 @@ function home(){
       <div class="chooser">
         <h2>Escolher meu esporte</h2>
         <div class="tiles">${ORDER.map((k,i)=>{const a=AREAS[k];return `<a class="tile ${a.cls}${i===0?" sel":""}" href="${a.quiz}">${ICON[k](52)}<span class="tn"><b>${a.w1} DNA</b><span>${a.sport}</span></span><span class="go">Fazer o teste<i aria-hidden="true"> →</i></span></a>`}).join("")}</div>
-        <p>RUN DNA gratuito. RACKET e BOARD: prévia grátis e relatório completo por R$ 19,99.</p>
+        <p>RUN DNA gratuito. RACKET e BOARD: prévia grátis e relatório completo (RACKET R$ 24,99, BOARD R$ 19,99).</p>
       </div>
     </div>
     <figure class="fan">

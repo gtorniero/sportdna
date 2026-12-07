@@ -19,7 +19,7 @@ function browser({path='/surf/',choice=true,stored=new Map(),autoReady=true,ack=
  return {measure:window.SportDNAMeasure,messages,stored,handlers,ready,frame:()=>frame,context,nodes};
 }
 function order(product='surf-report',provider='stripe'){
- const amount=product==='run-report'?999:product==='racket-comparator'?499:1999;
+ const amount=product==='run-report'?999:product==='racket-comparator'?499:product==='racket-report'?2499:1999;
  return {id:'fixture-'+product,mode:'live',state:'paid',provider,product,amount,currency:'BRL',email:'PRIVATE@example.invalid',token:'SECRET',answers:{weight:70},measurement:{transaction_id:'a'.repeat(64),value:amount/100,currency:'BRL',sport:products[product],product}};
 }
 const events=b=>b.messages.filter(x=>x.type==='sd_measure');
@@ -179,7 +179,7 @@ test('blog articles keep their own path only when it is the published canonical 
  const self=browser({path:'/',referrer:'https://sportdna.com.br/racket/'});assert.equal(events(self)[0].referrer,'');
 });
 test('SURF and RUN offers use their own product and price; other sports stay excluded',async()=>{
- for(const [sport,product,value] of [['surf','surf-report',19.99],['run','run-report',9.99],['racket','racket-report',19.99]]){
+ for(const [sport,product,value] of [['surf','surf-report',19.99],['run','run-report',9.99],['racket','racket-report',24.99]]){
   const b=browser({path:'/'+sport+'/'});await b.measure.offer(product,{example:false});await b.measure.checkoutOpen(product);
   const rows=events(b).filter(e=>e.event!=='page_view');assert.deepEqual(rows.map(e=>e.event),['view_offer','checkout_open'],sport);
   assert.equal(rows[0].params.value,value);assert.equal(rows[0].params.currency,'BRL');

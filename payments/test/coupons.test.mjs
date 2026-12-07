@@ -19,10 +19,10 @@ async function env(mode='live'){
 }
 const req=(path,body)=>new Request('https://api.example'+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
 const id='9a1f7685-15e9-42b9-8074-6f13b94597ab',token='f'.repeat(64);
-test('check: ARBO50 gives 50% on the RACKET DNA report (R$ 19,99 → R$ 9,99), case-insensitive',async()=>{
+test('check: ARBO50 gives 50% on the RACKET DNA report (R$ 24,99 → R$ 12,49), case-insensitive',async()=>{
  const e=await env();
  const r=await worker.fetch(req('/coupons/check',{product:'racket-report',coupon:' arbo50 '}),e);assert.equal(r.status,200);
- assert.deepEqual(await r.json(),{product:'racket-report',code:'ARBO50',percent:50,amount:999,currency:'BRL'});
+ assert.deepEqual(await r.json(),{product:'racket-report',code:'ARBO50',percent:50,amount:1249,currency:'BRL'});
 });
 test('check: unknown, inactive, other product and English product are refused',async()=>{
  const e=await env();
@@ -30,27 +30,27 @@ test('check: unknown, inactive, other product and English product are refused',a
   const r=await worker.fetch(req('/coupons/check',body),e);assert.equal(r.status,404,JSON.stringify(body));
  }
 });
-test('card order with coupon: Stripe charges R$ 9,99 and the order keeps 50%',async()=>{
+test('card order with coupon: Stripe charges R$ 12,49 and the order keeps 50%',async()=>{
  const e=await env();const old=globalThis.fetch;let sent;
  globalThis.fetch=async(url,init)=>{sent=new URLSearchParams(init.body);return new Response(JSON.stringify({id:'cs_c',livemode:true,url:'https://checkout.stripe.com/c/pay/cs_c'}),{headers:{'Content-Type':'application/json'}})};
  try{
   const r=await worker.fetch(req('/orders',{id,token,product:'racket-report',provider:'stripe',coupon:'arbo50'}),e);assert.equal(r.status,200);const o=await r.json();
-  assert.equal(o.amount,999);assert.equal(o.discount,50);assert.equal(sent.get('line_items[0][price_data][unit_amount]'),'999');assert.equal(sent.get('line_items[0][price_data][currency]'),'brl');
-  const row=e.DB.raw.prepare('SELECT amount,discount FROM orders WHERE id=?').get(id);assert.deepEqual({...row},{amount:999,discount:50});
+  assert.equal(o.amount,1249);assert.equal(o.discount,50);assert.equal(sent.get('line_items[0][price_data][unit_amount]'),'1249');assert.equal(sent.get('line_items[0][price_data][currency]'),'brl');
+  const row=e.DB.raw.prepare('SELECT amount,discount FROM orders WHERE id=?').get(id);assert.deepEqual({...row},{amount:1249,discount:50});
   // a sessão paga só vale com o valor com desconto
-  const s={id:'cs_c',client_reference_id:id,metadata:{sportdna_product:'racket-report'},amount_total:999,currency:'brl',livemode:true,payment_status:'paid',status:'complete'};
-  const ord={id,product:'racket-report',provider_id:'cs_c',amount:999,mode:'live'};
-  assert.equal(stripeState(s,ord),'paid');assert.equal(stripeState({...s,amount_total:1999},ord),'invalid');assert.equal(stripeState({...s,amount_total:500},ord),'invalid');
+  const s={id:'cs_c',client_reference_id:id,metadata:{sportdna_product:'racket-report'},amount_total:1249,currency:'brl',livemode:true,payment_status:'paid',status:'complete'};
+  const ord={id,product:'racket-report',provider_id:'cs_c',amount:1249,mode:'live'};
+  assert.equal(stripeState(s,ord),'paid');assert.equal(stripeState({...s,amount_total:2499},ord),'invalid');assert.equal(stripeState({...s,amount_total:500},ord),'invalid');
   // mesmo pedido sem cupom: conflito, não vira preço cheio às escondidas
   assert.equal((await worker.fetch(req('/orders',{id,token,product:'racket-report',provider:'stripe'}),e)).status,409);
  }finally{globalThis.fetch=old}
 });
-test('Pix order with coupon: Mercado Pago gets 9.99',async()=>{
+test('Pix order with coupon: Mercado Pago gets 12.49',async()=>{
  const e=await env();const old=globalThis.fetch;let body;
  globalThis.fetch=async(url,init)=>{body=JSON.parse(init.body);return new Response(JSON.stringify({id:'ORD1234567890',live_mode:true,transactions:{payments:[{payment_method:{qr_code:'x'}}]}}),{headers:{'Content-Type':'application/json'}})};
  try{
   const r=await worker.fetch(req('/orders',{id,token,product:'racket-report',provider:'mercadopago',email:'a@b.co',coupon:'ARBO50'}),e);assert.equal(r.status,200);
-  assert.equal(body.total_amount,'9.99');assert.equal(body.transactions.payments[0].amount,'9.99');
+  assert.equal(body.total_amount,'12.49');assert.equal(body.transactions.payments[0].amount,'12.49');
  }finally{globalThis.fetch=old}
 });
 test('invalid coupon on order creation fails before any provider call; no coupon keeps the full price',async()=>{
@@ -58,11 +58,11 @@ test('invalid coupon on order creation fails before any provider call; no coupon
  globalThis.fetch=async(url,init)=>{calls++;sent=new URLSearchParams(init.body);return new Response(JSON.stringify({id:'cs_f',livemode:true,url:'https://checkout.stripe.com/c/pay/cs_f'}),{headers:{'Content-Type':'application/json'}})};
  try{
   assert.equal((await worker.fetch(req('/orders',{id,token,product:'racket-report',provider:'stripe',coupon:'NAOEXISTE'}),e)).status,404);assert.equal(calls,0);
-  const r=await worker.fetch(req('/orders',{id,token,product:'racket-report',provider:'stripe'}),e);assert.equal((await r.json()).amount,1999);assert.equal(sent.get('line_items[0][price_data][unit_amount]'),'1999');
+  const r=await worker.fetch(req('/orders',{id,token,product:'racket-report',provider:'stripe'}),e);assert.equal((await r.json()).amount,2499);assert.equal(sent.get('line_items[0][price_data][unit_amount]'),'2499');
  }finally{globalThis.fetch=old}
 });
 test('sale measurement uses the amount actually paid',async()=>{
- const m=await saleMeasurement({id,product:'racket-report',provider:'stripe',provider_id:'cs_c',amount:999,discount:50,mode:'live',state:'paid'});
- assert.equal(m.value,9.99);assert.equal(m.currency,'BRL');
+ const m=await saleMeasurement({id,product:'racket-report',provider:'stripe',provider_id:'cs_c',amount:1249,discount:50,mode:'live',state:'paid'});
+ assert.equal(m.value,12.49);assert.equal(m.currency,'BRL');
  for(const o of [{amount:2999},{amount:999},{amount:500,discount:50},{amount:999,discount:95}])assert.equal(await saleMeasurement({id,product:'racket-report',provider:'stripe',provider_id:'cs_c',mode:'live',state:'paid',...o}),null,JSON.stringify(o));
 });

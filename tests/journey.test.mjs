@@ -30,7 +30,7 @@ function page({local=new Map(),session=new Map(),search='',server,app={}}={}){
  return {pay,calls,nodes,local,session,status:()=>nodes.filter(x=>x.id==='paymentStatus').at(-1)?.textContent||''};
 }
 const flush=()=>new Promise(setImmediate);
-const pendingOrder=(body,extra={})=>({id:body.id,product:'racket-report',amount:1999,provider:'mercadopago',currency:'BRL',mode:'live',state:'pending',pixCode:'000201PIX',...extra});
+const pendingOrder=(body,extra={})=>({id:body.id,product:'racket-report',amount:2499,provider:'mercadopago',currency:'BRL',mode:'live',state:'pending',pixCode:'000201PIX',...extra});
 async function createPix(p){p.pay.open('racket-report');p.nodes.find(x=>x.id==='paymentEmail').value='pessoa@exemplo.com';await p.nodes.find(x=>x.id==='paymentGo').onclick();await flush()}
 
 test('pending Pix survives closing the tab, is offered on the next visit and never unlocks while unpaid',async()=>{
@@ -40,7 +40,7 @@ test('pending Pix survives closing the tab, is offered on the next visit and nev
  // Nova visita: aba nova (sessionStorage vazio), mesmo aparelho.
  const again=page({local:first.local,server});await flush();
  assert.equal(again.calls.restore.length,0,'outra visita não reabre nada sozinha');
- const s=again.pay.saved();assert.equal(s.state,'pending');assert.equal(s.provider,'mercadopago');assert.equal(s.amount,1999);
+ const s=again.pay.saved();assert.equal(s.state,'pending');assert.equal(s.provider,'mercadopago');assert.equal(s.amount,2499);
  assert.ok(s.expires-s.at===DAY);assert.equal('token' in s||'id' in s,false,'o resumo não expõe token nem id');
  await again.pay.resume();await flush();
  assert.equal(again.calls.unlock.length,0,'pendente nunca libera');
@@ -60,7 +60,7 @@ test('pending order expires from the device after 24 h; expired or revoked order
  const old=new Map([['sportdna-live-checkout-v1:racket',JSON.stringify({id:'x',token:'t',app:'racket',product:'racket-report',provider:'mercadopago',answers:{},at:Date.now()-DAY-1000})]]);
  const p=page({local:old,server:()=>{throw Error('no call')}});assert.equal(p.pay.saved(),null);assert.equal(old.size,0);
  const rec=new Map([['sportdna-live-checkout-v1:racket',JSON.stringify({id:'y',token:'t',app:'racket',product:'racket-report',provider:'mercadopago',answers:{},at:Date.now()})]]);
- const q=page({local:rec,server:()=>({id:'y',product:'racket-report',amount:1999,provider:'mercadopago',currency:'BRL',mode:'live',state:'expired'})});
+ const q=page({local:rec,server:()=>({id:'y',product:'racket-report',amount:2499,provider:'mercadopago',currency:'BRL',mode:'live',state:'expired'})});
  await q.pay.resume();await flush();assert.equal(q.calls.unlock.length,0);assert.equal(rec.size,0);assert.match(q.status(),/expirou/);
 });
 
@@ -75,7 +75,7 @@ test('a pending order is reused only for the same answers; new answers create a 
 test('paid order is kept for the app retest window; retest is allowed once and only after server confirmation',async()=>{
  const paidAt=Date.now()-30*DAY;
  const rec=()=>new Map([['sportdna-live-checkout-v1:racket',JSON.stringify({id:'z',token:'t',app:'racket',product:'racket-report',provider:'stripe',answers:{lvl:'int'},at:paidAt,paidAt})]]);
- const server=()=>({id:'z',product:'racket-report',amount:1999,provider:'stripe',currency:'BRL',mode:'live',state:'paid'});
+ const server=()=>({id:'z',product:'racket-report',amount:2499,provider:'stripe',currency:'BRL',mode:'live',state:'paid'});
  // Sem keepPaidDays o pago vale 1 dia.
  assert.equal(page({local:rec(),server}).pay.saved(),null);
  const local=rec();const p=page({local,server,app:{keepPaidDays:90,retestDays:90}});

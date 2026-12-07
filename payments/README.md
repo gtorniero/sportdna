@@ -9,7 +9,7 @@ O serviço mantém o nome legado `sportdna-payments-test`, mas o frontend public
 ## Histórico: cadastrado em 02/11/2026
 
 - Stripe Beyond the Work, contexto `acct_1UTVXV134hMOoEZV`, somente ambiente de teste.
-- RACKET R$ 19,99, SURF R$ 19,99, RUN R$ 9,99 e comparador RACKET R$ 4,99. Os IDs de preço de teste estão no catálogo do servidor, em `src/security.mjs`.
+- RACKET R$ 24,99 (desde 07/12/2026; antes R$ 19,99), SURF R$ 19,99, RUN R$ 9,99 e comparador RACKET R$ 4,99. Os IDs de preço de teste estão no catálogo do servidor, em `src/security.mjs`.
 - Mercado Pago: aplicação própria **SPORT DNA — Relatórios**, ID `5664014589493403`, Checkout Transparente / API de Orders, ambiente Teste. A aplicação da Retrozap não foi reutilizada.
 
 ## Arquitetura
