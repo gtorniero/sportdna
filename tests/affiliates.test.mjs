@@ -89,3 +89,16 @@ test('official verified Meli links keep rendering after 8 days without changing 
  assert.equal(setup([expiredStore]).card('run',offer.model),'');
  assert.equal(setup([{...offer,checkedAt:'2999-01-01'}]).card('run',offer.model),'');
 });
+
+
+test('every verified shoe affiliate href survives long-term clock advancement',()=>{
+ const c={window:{}};vm.runInNewContext(read('assets/affiliate-offers.js'),c);
+ const offers=c.window.SPORTDNA_AFFILIATE_OFFERS.offers.filter(o=>o.sport==='run'&&(o.merchant||'meli')==='meli'&&o.status==='verified');
+ assert(offers.length>0);
+ for(const year of [2027,2036]){
+  const window={SPORTDNA_AFFILIATE_OFFERS:{offers}};
+  class FutureDate extends Date {static now(){return Date.parse(year+'-12-07T12:00:00Z')}}
+  vm.runInNewContext(read('assets/affiliates.js'),{window,URL,Date:FutureDate,document:{getElementById(){return true},addEventListener(){}}});
+  for(const o of offers){const h=window.SportDNAAffiliates.card('run',o.model);assert(h.includes('href="'+o.affiliateUrl+'"'),o.model);}
+ }
+});
