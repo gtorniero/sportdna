@@ -1,6 +1,6 @@
-# RACKET DNA: parceria Open Tênis (dez/2026)
+# RACKET DNA: parceria Open Tennis (dez/2026)
 
-**Link da escola:** `https://sportdna.com.br/racket/?parceiro=opentenis`
+**Link da escola:** `https://sportdna.com.br/racket/?parceiro=opentennis`
 
 Abre o teste normal. Sem cadastro, painel ou checkout separado.
 
@@ -11,26 +11,26 @@ Abre o teste normal. Sem cadastro, painel ou checkout separado.
 
 ## Como funciona
 1. O link guarda a origem no aparelho por 60 dias. Vale também quem volta outro dia, recarrega a página ou volta do checkout. A conferência no servidor fica em cache por 12 h, para alunos no mesmo Wi-Fi não estourarem o limite por IP.
-2. A página confere o cupom `OPENTENIS` no servidor (`/coupons/check`). Cupom desativado ou fora do ar: o aluno vê o preço cheio e nada quebra.
+2. A página confere o cupom `OPENTENNIS` no servidor (`/coupons/check`). Cupom desativado ou fora do ar: o aluno vê o preço cheio e nada quebra.
 3. O checkout recebe o desconto já conferido e mostra R$ 24,99 riscado e R$ 19,99. O campo de código promocional some, para não somar cupons.
-4. O servidor confere o cupom de novo ao criar o pedido. Grava `partner='open-tenis'` e `commission=40` no pedido **antes** de chamar a Stripe ou o Mercado Pago. Mudar o cupom num pedido já criado é recusado.
+4. O servidor confere o cupom de novo ao criar o pedido. Grava `partner='open-tennis'` e `commission=40` no pedido **antes** de chamar a Stripe ou o Mercado Pago. Mudar o cupom num pedido já criado é recusado.
 5. A venda é contada pelo pedido (id único) e pelo id da transação do provedor (único). Cada uma aparece uma vez.
 
-Quem digitar `OPENTENIS` à mão no checkout também ganha o desconto e conta para a escola.
+Quem digitar `OPENTENNIS` à mão no checkout também ganha o desconto e conta para a escola.
 
 ## Repasse mensal
 ```
 cd payments
-node scripts/repasse-parceiros.mjs --parceiro open-tenis --mes 2026-12 --saida repasse-open-tenis-2026-12.csv
+node scripts/repasse-parceiros.mjs --parceiro open-tennis --mes 2026-12 --saida repasse-open-tennis-2026-12.csv
 ```
 - **Acesso:** precisa de login na Cloudflare (`npx wrangler login`). O script só lê o banco e não faz Pix.
 - **Quando rodar:** a partir do dia 5. O mês da venda é a data do pedido, no horário de Brasília; até lá entram os Pix confirmados na virada do mês.
 - **Estornos atrasados:** estorno de venda de mês anterior aparece como `estorno_mes_anterior` com valor negativo, para descontar se aquela venda já tiver sido repassada.
 
 ## Publicação (só com aprovação; nada disso foi feito)
-1. **Banco:** aplicar `payments/migrations/0005_partners.sql`. É aditiva (só adiciona colunas e um índice). Depois rodar `payments/seeds/open-tenis.sql` no banco do ambiente.
+1. **Banco:** aplicar `payments/migrations/0005_partners.sql`. É aditiva (só adiciona colunas e um índice). Depois rodar `payments/seeds/open-tennis.sql` no banco do ambiente.
 2. **Ordem:** publicar o Worker de pagamentos e depois o site. Sem a migração, os cupons antigos continuam funcionando (o código cai no caminho antigo), mas o link não dá desconto.
-3. **Para encerrar:** `UPDATE discount_codes SET active=0 WHERE code='OPENTENIS';` Quem já pagou continua com acesso.
+3. **Para encerrar:** `UPDATE discount_codes SET active=0 WHERE code='OPENTENNIS';` Quem já pagou continua com acesso.
 
 ## Testes
 - `payments/test/partners.test.mjs`: cupom, cartão, Pix, pendente, estorno, compra sem link, troca de cupom no mesmo pedido e banco sem a migração.

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* Repasse mensal de parceiros (ex.: Open Tênis). Gera um CSV para o Pix manual; não paga nada.
+/* Repasse mensal de parceiros (ex.: Open Tennis). Gera um CSV para o Pix manual; não paga nada.
    Uso:
-     node scripts/repasse-parceiros.mjs --parceiro open-tenis --mes 2026-12 [--banco sportdna-payments-test] [--modo live] [--saida repasse.csv]
-     node scripts/repasse-parceiros.mjs --parceiro open-tenis --mes 2026-12 --entrada pedidos.json   (JSON exportado do D1, para conferência offline)
+     node scripts/repasse-parceiros.mjs --parceiro open-tennis --mes 2026-12 [--banco sportdna-payments-test] [--modo live] [--saida repasse.csv]
+     node scripts/repasse-parceiros.mjs --parceiro open-tennis --mes 2026-12 --entrada pedidos.json   (JSON exportado do D1, para conferência offline)
    Regras:
    - Conta só pedidos do parceiro com estado "paid" (pagamento confirmado pela Stripe ou pelo Mercado Pago e não estornado).
    - Pendentes, expirados, cancelados, inválidos e estornados ficam de fora. Cada pedido aparece uma vez (id do pedido e id da transação são únicos).
