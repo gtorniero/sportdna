@@ -1,0 +1,26 @@
+# Publica o servidor de pagamentos (Worker sportdna-payments-test, que é produção apesar do nome legado).
+# Só roda quando alguém aciona (Actions > Publicar pagamentos (Cloudflare) > Run workflow).
+# Migrações do banco D1 são aplicadas à parte, antes, e nunca por este fluxo.
+# Usa o mesmo segredo CLOUDFLARE_API_TOKEN do site; segredos e variáveis do Worker são mantidos (keep_vars).
+name: Publicar pagamentos (Cloudflare)
+on:
+  workflow_dispatch:
+concurrency: publicar-pagamentos
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: payments
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm test
+      - run: npx --yes wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
