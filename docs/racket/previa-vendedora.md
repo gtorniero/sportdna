@@ -15,7 +15,7 @@ Pedido do dono: quem via o match alto da própria raquete (ou as porcentagens do
 
 ## Medição
 - As posições de CTA continuam `preview_value`, `preview_primary` e `preview_details`; os relatórios do GA4 seguem comparáveis.
-- O A/B da ficha ideal (`docs/racket/ab-ficha-gratis.md`) continua ligado, mas a prévia mudou para os dois grupos: comparar só dados a partir da publicação desta mudança.
+- O A/B da ficha ideal foi encerrado (`FICHA_GRATIS_PCT = 0`): o volume não permitia medir. Todos veem o painel "O que está por trás", sem a ficha.
 - Para saber quantas vezes a raquete atual sai em 1º, a medição atual não serve (só conta eventos, sem resultado). Exige decisão sobre privacidade antes de medir.
 
 ## Verificação

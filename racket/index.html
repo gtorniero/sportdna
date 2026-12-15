@@ -1718,7 +1718,7 @@ const mask=t=>`<span class="sr-only">Disponível no relatório.</span><span clas
 /* Teste A/B (nov/2026): metade de quem chega pela primeira vez vê a ficha ideal grátis na prévia.
    FICHA_GRATIS_PCT = 50 roda o teste; 100 mostra a ficha para todos; 0 volta à prévia antiga para todos.
    Com 0 ou 100 o grupo sai do aparelho e a medição para de mandar ab_ficha. Leitura: docs/racket/ab-ficha-gratis.md */
-const FICHA_GRATIS_PCT=50;
+const FICHA_GRATIS_PCT=0;
 const AB_KEY='sd_ab_ficha_v1';
 const abFicha=(()=>{
   if(FICHA_GRATIS_PCT>=100||FICHA_GRATIS_PCT<=0){try{localStorage.removeItem(AB_KEY)}catch(e){}return FICHA_GRATIS_PCT>=100?'ficha':'controle'}
