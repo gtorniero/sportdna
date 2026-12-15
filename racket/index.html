@@ -9,6 +9,16 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rk.win .nm i{background:color-mix(in srgb,var(--ball) 28%,transparent)}}
 :root[data-theme="dark"] .rk.win .nm i{background:color-mix(in srgb,var(--ball) 28%,transparent)}
 .corda-buy{margin-top:12px}.corda-buy a{display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:10px;background:var(--pri,#0E4D64);color:var(--pri-ink,#fff);font-weight:700;text-decoration:underline;font-size:14px}.corda-buy small{display:block;margin-top:6px;font-size:11px;color:var(--muted);line-height:1.5}.corda-buy a:focus-visible{outline:3px solid #0E4D64;outline-offset:3px}@media print{.corda-buy{display:none}}
+
+.sr2 h2{margin:0 0 8px;font:800 28px/1.1 'Archivo',var(--f-display)}
+.srchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.srchips span{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+.srl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.srl li{position:relative;padding-left:26px;font-weight:600}
+.srl li:before{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800}
+.srl.ok li:before{content:"✓";background:var(--pri);color:var(--pri-ink)}.srl.up li:before{content:"↑";background:var(--ink);color:var(--bg)}
+.srlock{display:flex;gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--surface);font-weight:700}.srlock svg{flex:none;width:22px;height:22px}
+.t10{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}.t10 li{display:grid;grid-template-columns:36px minmax(0,1fr) 48px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.t10 li:last-child{border-bottom:0}
+.t10 .pos{font-weight:800;color:var(--muted)}.t10 .tpct{text-align:right;font-weight:800;filter:blur(5px)}
+.lockpill{background:var(--ink);color:var(--bg);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
 </style><!-- SEO_START -->
 <title>Teste: qual raquete de tênis escolher? | RACKET DNA</title>
 <meta name="description" content="Faça o teste RACKET DNA para comparar seu perfil com as raquetes do catálogo. Prévia grátis e relatório completo por R$ 24,99.">
@@ -1705,30 +1715,6 @@ function painNote(rep){
 }
 /* oculta texto no grátis: o conteúdo real não vai para a página, só um molde do mesmo tamanho */
 const mask=t=>`<span class="sr-only">Disponível no relatório.</span><span class="mk" aria-hidden="true">${String(t).replace(/<[^>]+>/g,' ').replace(/[^\s.,:]/g,'x')}</span>`;
-function diagnosis(free=true){
-  const {c,curFit,T,ranked}=RES;if(!c)return '';
-  const good=KEYS.filter(k=>T[k]>=5.5&&Math.abs(c.ix[k]-T[k])<=1).map(k=>LBL[k].toLowerCase());
-  const bad=curFit.pen.slice(0,3).map(p=>p[1]);
-  const gaps=KEYS.map(k=>({k,d:T[k]-c.ix[k]})).filter(x=>x.d>=1.5).sort((a,b)=>b.d-a.d).slice(0,2);
-  const extra=[];
-  if(A.why==='pain'||A.arm!=='no')extra.push(`${gl('arm')} da sua: ${dec(c.ix.arm)} de 10 (${armTxt(c.ix.arm).toLowerCase()}).`);
-  {const d=c.wt-RES.tw;if(Math.abs(d)>=6&&Math.abs(d)<=8)extra.push(`Peso: um pouco ${d>0?'mais pesada':'mais leve'} que o ideal (${Math.abs(d)} g), nada relevante.`)}
-  if(A.restr==='zero'||A.restr==='never')extra.push('Corda que nunca é trocada perde tensão e endurece, e parte da dor e da falta de controle pode vir dela. Trocar a corda é o primeiro passo, com ou sem raquete nova.');
-  if(!free&&A.why==='broken'&&curFit.fit>=ranked[0].fit-6)extra.push('Ela ainda combina bem com você. Uma nova do mesmo modelo seria uma troca segura; a recomendação mostra se há algo melhor.');
-  if(A.why==='level'&&c.ix.control<T.control-1)extra.push('Para o seu nível atual, ela entrega menos controle do que o seu jogo pede.');
-  const jn=l=>l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0];
-  const fitHTML=free?mask(curFit.fit+'%'):curFit.fit+'%';const V=vereditoAtual(curFit);
-  const gapTxt=gaps.map(x=>`${gl(x.k,LBL[x.k])}: ${dec(c.ix[x.k])} para um alvo de ${dec(T[x.k])}`);
-  /* rodada 28: na prévia o formato é sempre o mesmo (2 linhas borradas em "O que falta", 2 itens em "O que pesa contra"), para a estrutura não entregar o veredito */
-  if(free)while(gapTxt.length<2)gapTxt.push('Controle: 0,0 para um alvo de 0,0');
-  let contra=(bad.length?bad:[free?'Os pontos fortes estão acima; a nota e o veredito completos estão no relatório':V&&V.pos===1?'Nada crítico':'Nada crítico: a troca é ajuste fino']).map(x=>x.replace(/\.$/,''));
-  if(free){contra=contra.slice(0,2);while(contra.length<2)contra.push('Detalhe disponível no relatório completo')}
-  return `<div class="panel${free?' freecard':''}"><div class="phead"><div>${free?'<p class="freebadge">Grátis</p>':''}<h3>Análise da sua raquete</h3><p class="muted" style="margin:2px 0 0">A sua ${esc(curLabel())}</p></div>${free?'':`<div style="text-align:right"><div class="fit" style="font-size:34px">${fitHTML}</div><span class="note">${gl('fit')} para você</span></div>`}</div>
-  ${free?'':vereditoHTML(V)}
-  <div class="two"><div><p class="eyebrow" style="margin-bottom:6px">Onde ela acerta</p><p>${good.length?'Entrega o que você pede em '+jn(good)+'.':(f=>free?`Os pontos fortes dela são ${f}.`:V&&V.k==='match'?`Ela está perto do seu perfil no conjunto; os pontos fortes dela são ${f}.`:`Os pontos fortes dela são ${f}, mas nenhum dos atributos que o seu jogo mais pede está no ponto.`)(jn(KEYS.slice().sort((a,b)=>c.ix[b]-c.ix[a]).slice(0,2).map(k=>LBL[k].toLowerCase())))}</p>${gapTxt.length?`<p class="eyebrow" style="margin:12px 0 6px">O que falta</p><p>${free?gapTxt.map(mask).join('<br>'):gapTxt.join('<br>')}</p>`:''}</div>
-  <div><p class="eyebrow" style="margin-bottom:6px">O que pesa contra</p><ul class="why">${contra.map((x,i)=>`<li>${free&&i>0?mask(x+'.'):x+'.'}</li>`).join('')}</ul></div></div>
-  ${extra.length?`<p class="muted">${extra.join(' ')}</p>`:''}${curOldNote()?`<p class="note" style="margin:0">${curOldNote()}</p>`:''}${free?'<p class="note" style="margin:0">A nota da sua raquete, o que falta nela e a comparação lado a lado com a recomendada estão no relatório.</p>':''}</div>`;
-}
 /* Teste A/B (nov/2026): metade de quem chega pela primeira vez vê a ficha ideal grátis na prévia.
    FICHA_GRATIS_PCT = 50 roda o teste; 100 mostra a ficha para todos; 0 volta à prévia antiga para todos.
    Com 0 ou 100 o grupo sai do aparelho e a medição para de mandar ab_ficha. Leitura: docs/racket/ab-ficha-gratis.md */
@@ -1768,46 +1754,59 @@ const WANT_TXT={power:'mais potência',control:'mais controle',comfort:'mais con
 const jnE2=l=>l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0]||'';
 function pedidos(){const w=wants().filter(k=>KEYS.includes(k));if(w.length)return {keys:w.slice(0,2),pediu:true};
   return {keys:KEYS.slice().sort((a,b)=>RES.T[b]-RES.T[a]).slice(0,2),pediu:false}}
-const VICO={v:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',up:'<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>',rk:'<path d="M5 6h14M5 12h10M5 18h6"/>',st:'<path d="M4 4l16 16M20 4L4 20M12 2v20M2 12h20"/>',vs:'<path d="M8 4v16M16 4v16M3 9h5M16 15h5"/>'};
+const VICO={pdf:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',v:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',up:'<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>',rk:'<path d="M5 6h14M5 12h10M5 18h6"/>',st:'<path d="M4 4l16 16M20 4L4 20M12 2v20M2 12h20"/>',vs:'<path d="M8 4v16M16 4v16M3 9h5M16 15h5"/>'};
+/* prévia vendedora (dez/2026, pedido do Gui): a prévia grátis mostra só a raquete da pessoa, o que ela traz e onde dá para melhorar.
+   Sem nota, sem match, sem veredito (manter ou trocar) e sem porcentagem de nenhuma raquete: isso tudo é o que o relatório vende. */
+function suaRaquete(){
+  const {c,T}=RES,P=pedidos(),jn=jnE2;
+  if(!c){
+    const alvo=jn(P.keys.map(k=>LBL[k].toLowerCase()));
+    return `<section class="panel freecard sr2" aria-labelledby="srT"><p class="freebadge">Grátis</p>
+      <h2 id="srT">Seu jogo: ${esc(archetype())}</h2>
+      <p>O seu jogo pede principalmente <strong>${alvo}</strong>. ${A.cur==='other'?'Como a sua raquete não está no catálogo, o relatório compara as raquetes pelo que o seu jogo pede e traz a corda e a tensão para a sua também.':'Com isso, o motor comparou as '+RK.length+' raquetes do catálogo com o seu corpo, o seu braço e o seu jogo.'}</p>
+      <p class="srlock"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Quais raquetes entregam isso, com o match de cada uma, está no relatório.</span></p></section>`;
+  }
+  const prio=KEYS.slice().sort((a,b)=>T[b]-T[a]);
+  let bom=prio.filter(k=>T[k]>=5.5&&c.ix[k]>=T[k]-.8).slice(0,2);
+  const forteDela=KEYS.slice().sort((a,b)=>c.ix[b]-c.ix[a]);
+  if(!bom.length)bom=forteDela.slice(0,2);
+  const traz=bom.map(k=>({power:'Potência na bola sem precisar forçar o braço',control:'Controle para colocar a bola onde você quer',spin:'Spin para a bola cair e subir mais',comfort:'Conforto: o impacto chega mais suave ao braço',maneuver:'Leveza na mão para reagir rápido',stability:'Estabilidade contra bola pesada'}[k]));
+  const melh=prio.filter(k=>T[k]-c.ix[k]>=1).slice(0,2).map(k=>({power:'Mais potência',control:'Mais controle',spin:'Mais spin',comfort:'Mais conforto no braço',maneuver:'Mais leveza na mão',stability:'Mais estabilidade'}[k])+' do que ela entrega hoje');
+  melh.push(A.restr==='zero'||A.restr==='never'?'A corda: corda que nunca é trocada endurece e tira controle e conforto':'Corda e tensão: o ajuste mais barato para tirar mais da raquete');
+  const chips=[`${c.wt} g`,`${c.head} pol²`,c.pat.replace('x','×')];
+  return `<section class="panel freecard sr2" aria-labelledby="srT"><p class="freebadge">Grátis · sua raquete</p>
+    <h2 id="srT">${esc(curLabel())}</h2>
+    <div class="srchips" aria-label="Ficha básica">${chips.map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="two"><div><p class="eyebrow">O que ela traz para você</p><ul class="srl ok">${traz.map(x=>`<li>${x}.</li>`).join('')}</ul></div>
+    <div><p class="eyebrow">Onde dá para melhorar</p><ul class="srl up">${melh.slice(0,3).map(x=>`<li>${x}.</li>`).join('')}</ul></div></div>
+    ${curOldNote()?`<p class="note" style="margin:0">${curOldNote()}</p>`:''}
+    <p class="srlock"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Vale manter ou trocar? O veredito e o match da sua ${esc(c.model)} estão no relatório.</span></p></section>`;
+}
 function vendaCard(){
   const c=RES.c,P=pedidos(),alvo=jnE2(P.keys.map(k=>WANT_TXT[k]));
   const it=[];
-  if(c)it.push(['v','O veredito: manter ou trocar, com o DNA Score da sua raquete.']);
-  it.push(['up',P.pediu?`Você pediu ${alvo}: veja quais raquetes entregam mais disso${c?' que a sua':''}.`:`O seu jogo pede ${alvo}: veja quais raquetes entregam mais disso${c?' que a sua':''}.`]);
-  it.push(['rk',`Seu ranking completo entre as ${RK.length} raquetes do catálogo.`]);
-  it.push(['st','A corda, a espessura e a tensão certas para o seu jogo e o seu braço.']);
-  it.push(['vs',c?`A comparação lado a lado: a sua ${esc(curLabel())} × a recomendada.`:'A comparação lado a lado entre as raquetes que mais encaixam.']);
-  return `<section class="panel venda" aria-labelledby="h-venda"><h2 id="h-venda">${c?'Sua raquete vale a pena? Descubra no relatório.':'Qual é a raquete certa para você? Descubra no relatório.'}</h2>
+  if(c)it.push(['v',`<b>O veredito da sua ${esc(c.model)}:</b> manter ou trocar, com o match dela para o seu jogo.`]);
+  it.push(['rk',`<b>As 10 melhores raquetes para o seu perfil</b>, entre ${RK.length}, com o match de cada uma.`]);
+  it.push(['up',`<b>${P.pediu?'Você pediu':'O seu jogo pede'} ${alvo}:</b> quais raquetes entregam mais disso${c?' que a sua':''}, com preço e onde achar no Brasil.`]);
+  it.push(['st',`<b>A corda ideal:</b> tipo, espessura e 3 opções com preço, e a tensão certa${c?' para a nova e para a sua':''}.`]);
+  it.push(['vs',`<b>Lado a lado:</b> ${c?`a sua ${esc(c.model)} × a recomendada`:'as raquetes que mais encaixam'}, e comparador ilimitado.`]);
+  it.push(['pdf','<b>Quem joga com elas e o que dizem os testadores</b>, num PDF de 5 páginas para levar à loja.']);
+  return `<section class="panel venda" aria-labelledby="h-venda"><p class="eyebrow">O que está pronto para você</p><h2 id="h-venda">${c?`Seu relatório já está calculado. Falta só abrir.`:'Seu relatório já está calculado. Falta só abrir.'}</h2>
     <ul class="vlist">${it.map(([i,t])=>`<li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${VICO[i]}</svg><span>${t}</span></li>`).join('')}</ul>
-    <button class="btn btn-go btn-hero vbtn" type="button" data-buy="2" data-position="preview_value">Ver meu relatório completo · R$ 24,99</button></section>`;
+    <button class="btn btn-go btn-hero vbtn" type="button" data-buy="2" data-position="preview_value">Abrir meu relatório · R$ 24,99</button>
+    <p class="note" style="margin:10px 0 0">Pagamento único por cartão ou Pix. Sai na hora, também em PDF. Garantia de 7 dias.</p></section>`;
+}
+/* top 10 travado: posições sem modelo e sem porcentagem (nada do resultado real vai para a página) */
+function top10Travado(){
+  const rows=Array.from({length:10},(_,i)=>`<li><span class="pos">${i+1}º</span><span class="blur" aria-hidden="true">XXXXXXX XXXXX ${'X'.repeat(3+(i*7)%6)}</span><span class="tpct" aria-hidden="true">??%</span></li>`).join('');
+  return `<section class="panel" aria-labelledby="t10T"><div class="phead"><div><p class="eyebrow">Seu ranking</p><h2 id="t10T" style="margin:2px 0 0">As 10 raquetes do seu perfil</h2></div><span class="lockpill">No relatório</span></div>
+    <ol class="t10" aria-label="Lista oculta até o desbloqueio">${rows}</ol>
+    <button class="btn btn-go" type="button" data-buy="2" data-position="preview_primary" style="width:100%;margin-top:12px">Ver as minhas 10 raquetes · R$ 24,99</button></section>`;
 }
 function renderPreview(){
   const {ranked,conf,T,curFit,c}=RES;const top=ranked.slice(0,3);
   const BB=`<div class="backbar"><button class="btn btn-ghost btn-sm" type="button" data-back="quiz">← Voltar às respostas</button><button class="btn btn-ghost btn-sm" type="button" data-back="landing">Início</button></div>`;
-  $('#preview').innerHTML=BB+juniorNote()+painNote()+diagnosis()+vendaCard()+`
-  <div class="panel">
-    <div class="hook">
-      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-        <p class="eyebrow">Análise concluída</p>
-        <h2>Encontramos as 3 raquetes que mais combinam com o seu jogo.</h2>
-        <p style="margin:0"><strong>O relatório completo inclui:</strong></p>
-        <ul style="margin:0;padding-left:20px">
-          <li>Diagnóstico completo da sua raquete atual e a comparação com a nova, quando informada.</li>
-          <li>As 3 cordas certas para o seu jogo, com preço, espessura e tensão.</li>
-          <li>Comparador ilimitado para colocar as raquetes lado a lado.</li>
-        </ul>
-        <p class="promo" style="margin:0"><span class="promotag">Oferta por tempo limitado</span></p>
-        <button class="btn btn-go" type="button" data-buy="2" data-position="preview_primary" style="width:100%">Revelar minhas raquetes · R$ 24,99</button>
-        <p class="note" style="margin:0">Pagamento único por cartão ou Pix. O relatório sai na hora, também em PDF. Comparador incluído, reteste grátis em 90 dias e garantia de 7 dias.</p>
-        <div class="fin">${top.map((x,i)=>`
-        <div class="finrow"><span class="pos">${i+1}º</span>
-          <div><span class="blur" aria-label="Modelo oculto até o desbloqueio">${x.r.brand.replace(/./g,'X')} ${x.r.model.replace(/[^ ]/g,'X')}</span><div class="meter"><i style="width:${x.fit}%"></i></div></div>
-          <span class="pct">${x.fit}%</span></div>`).join('')}
-      </div>
-      </div>
-      <figure class="rpeek"><img src="../assets/reports/racket.webp" alt="Prévia borrada de um relatório completo do RACKET DNA" loading="lazy"><figcaption>Relatório completo · 5 páginas em PDF</figcaption></figure>
-    </div>
-  </div>
+  $('#preview').innerHTML=BB+juniorNote()+painNote()+suaRaquete()+vendaCard()+top10Travado()+`
   ${abFicha==='ficha'?fichaGratis():`<div class="panel">
     <p class="eyebrow">O que está por trás</p>
     <div class="kpis">
@@ -1829,7 +1828,8 @@ function renderPreview(){
       <h2 style="margin:6px 0 4px">Relatório RACKET DNA</h2>
       <div class="row" style="gap:10px;align-items:baseline;margin-bottom:12px"><span class="price mono" style="font-size:40px;font-weight:600;letter-spacing:-.03em">R$ 24,99</span><span class="promotag">Oferta por tempo limitado</span><span class="muted">pagamento único, por cartão ou Pix</span></div>
       <ul>
-        <li>As 3 raquetes que mais encaixam, reveladas, com o ranking dos 10</li>
+        <li>O veredito da sua raquete atual: manter ou trocar, com o match dela</li>
+        <li>As 10 raquetes que mais encaixam no seu perfil, reveladas, com o match de cada uma</li>
         <li>Régua de specs, mapa peso × swingweight e Conforto no braço antes e depois</li>
         <li>Diagnóstico completo da sua raquete atual</li>
         <li>As 3 cordas certas para o seu jogo, com preço, e a tensão para a nova e para a sua</li>
