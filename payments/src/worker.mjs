@@ -59,15 +59,21 @@ async function refresh(o,env,force=false) {
 /* Cupom de desconto (ex.: ARBO50, 50% no relatório RACKET DNA). Fica no banco do SPORT DNA, só o hash do código.
    O servidor calcula o valor com desconto (arredondado para baixo) e é esse valor que vai para a Stripe ou o Mercado Pago. */
 const couponHash=code=>digest('sportdna-coupon:'+code);
+/* Parceria (migrations/0005_partners.sql): o cupom pode ter parceiro e comissão. Se o banco ainda não tiver as colunas, o cupom funciona como antes, sem parceiro. */
+async function couponRow(env,hash){
+ try{return await env.DB.prepare('SELECT code,percent,products,partner,commission FROM discount_codes WHERE hash=? AND active=1 AND (expires IS NULL OR expires>?)').bind(hash,Date.now()).first()}
+ catch{return env.DB.prepare('SELECT code,percent,products FROM discount_codes WHERE hash=? AND active=1 AND (expires IS NULL OR expires>?)').bind(hash,Date.now()).first()}
+}
 async function findCoupon(env,productId,raw){
  if(raw===undefined||raw===null||raw==='') return null;
  const code=String(raw).trim().toUpperCase();
  if(!/^[A-Z0-9-]{4,40}$/.test(code)) fail(404,'Cupom inválido ou vencido.');
- const c=await env.DB.prepare('SELECT code,percent,products FROM discount_codes WHERE hash=? AND active=1 AND (expires IS NULL OR expires>?)').bind(await couponHash(code),Date.now()).first();
+ const c=await couponRow(env,await couponHash(code));
  let products=[];try{products=JSON.parse(c?.products||'[]')}catch{}
  if(!c||!products.includes(productId)||!Number.isInteger(c.percent)||c.percent<1||c.percent>90) fail(404,'Cupom inválido ou vencido.');
  const product=catalog[productId];
- return {code:c.code,percent:c.percent,amount:Math.floor(product.amount*(100-c.percent)/100)};
+ const partner=typeof c.partner==='string'&&/^[a-z0-9-]{2,40}$/.test(c.partner)&&Number.isInteger(c.commission)&&c.commission>=0&&c.commission<=90?{partner:c.partner,commission:c.commission}:{};
+ return {code:c.code,percent:c.percent,amount:Math.floor(product.amount*(100-c.percent)/100),...partner};
 }
 async function checkCoupon(request,env){
  const b=await readJson(request);
@@ -75,7 +81,7 @@ async function checkCoupon(request,env){
  if(!env.DB||!env.RATE_SECRET) fail(503,'Configuração de pagamentos incompleta.');
  await rate(request,env);
  const c=await findCoupon(env,b.product,b.coupon);if(!c) fail(404,'Cupom inválido ou vencido.');
- return {product:b.product,code:c.code,percent:c.percent,amount:c.amount,currency:currencyOf(b.product).toUpperCase()};
+ return {product:b.product,code:c.code,percent:c.percent,amount:c.amount,currency:currencyOf(b.product).toUpperCase(),...(c.partner?{partner:c.partner}:{})};
 }
 async function create(request,env) {
  const b=await readJson(request);
@@ -93,12 +99,14 @@ async function create(request,env) {
  const hash=await digest(b.token);
  let existing=await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(b.id).first();
  if(existing) {
-  if(existing.token_hash!==hash||existing.product!==b.product||existing.provider!==b.provider||existing.mode!==env.PAYMENTS_MODE||(product.markets&&existing.market!==b.market)||(existing.discount||0)!==(discount?.percent||0)) fail(409,'Pedido já utilizado.');
+  if(existing.token_hash!==hash||existing.product!==b.product||existing.provider!==b.provider||existing.mode!==env.PAYMENTS_MODE||(product.markets&&existing.market!==b.market)||(existing.discount||0)!==(discount?.percent||0)||(existing.partner||null)!==(discount?.partner||null)) fail(409,'Pedido já utilizado.');
   if(existing.provider_id) return publicOrder(await refresh(existing,env));
  } else {
   // A coluna market (migrations/0002_market.sql) só é usada pelo produto internacional; o insert brasileiro é o mesmo de antes.
   if(product.markets) await env.DB.prepare('INSERT INTO orders(id,token_hash,product,provider,amount,mode,market,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(b.id,hash,b.product,b.provider,product.amount,env.PAYMENTS_MODE,b.market,Date.now()).run();
   // Com cupom, o pedido guarda o valor com desconto e o percentual (migrations/0003_discounts.sql); sem cupom, o insert é o de antes.
+  // Cupom de parceiro: a origem e a comissão ficam no pedido antes de criar o pagamento (sobrevivem a recarregar a página e à confirmação tardia do Pix).
+  else if(discount?.partner) await env.DB.prepare('INSERT INTO orders(id,token_hash,product,provider,amount,mode,discount,partner,commission,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(b.id,hash,b.product,b.provider,amountDue,env.PAYMENTS_MODE,discount.percent,discount.partner,discount.commission,Date.now()).run();
   else if(discount) await env.DB.prepare('INSERT INTO orders(id,token_hash,product,provider,amount,mode,discount,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(b.id,hash,b.product,b.provider,amountDue,env.PAYMENTS_MODE,discount.percent,Date.now()).run();
   else await env.DB.prepare('INSERT INTO orders(id,token_hash,product,provider,amount,mode,created_at) VALUES (?,?,?,?,?,?,?)').bind(b.id,hash,b.product,b.provider,product.amount,env.PAYMENTS_MODE,Date.now()).run();
  }

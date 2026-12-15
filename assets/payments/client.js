@@ -239,11 +239,7 @@
     // 1) cupom de desconto: não pede e-mail; o preço novo aparece antes de escolher Pix ou cartão
     let disc=null;
     try{disc=await api('/coupons/check',{method:'POST',body:JSON.stringify({product,coupon:promo.value})})}catch(e){if(e.category!=='rejected')throw e}
-    if(disc&&disc.product===product&&disc.amount===discounted(productInfo(product).amount,disc.percent)){
-     coupon={code:String(disc.code),percent:disc.percent,amount:disc.amount};price=money(disc.amount);
-     const shown=dialog?.querySelector('#payment-product-price');if(shown){shown.textContent=price;const old=el('s','sp-old',money(productInfo(product).amount));old.style.cssText='display:block;font-size:13px;font-weight:600;opacity:.7';shown.prepend?.(old)}
-     det.open=false;select(method);message('Cupom '+coupon.code+' aplicado: '+coupon.percent+'% de desconto. Agora é só pagar.');cta.focus?.();return;
-    }
+    if(useDiscount(disc)){det.open=false;select(method);message('Cupom '+coupon.code+' aplicado: '+coupon.percent+'% de desconto. Agora é só pagar.');cta.focus?.();return}
     // 2) código que libera o relatório sem cobrança: precisa do e-mail
     if(!emailOk()){needEmail('Digite seu e-mail para usar o código.');return}
     const p={id:uuid(),token:random(),app:app.name,product,provider:'promo',answers:app.snapshot()};
@@ -252,7 +248,17 @@
     save(p);await check();
    }catch(e){message(e.message)}finally{busy=false;apply.disabled=false;cta.disabled=false}
   };
-  select('mercadopago');optBtns[0].focus();return true;
+  /* Desconto já conferido no servidor pela página (link de parceiro, ex.: Open Tênis): aplicado sozinho, sem digitar cupom.
+     O servidor confere de novo ao criar o pedido; aqui só mostramos o preço final antes de pagar. */
+  function useDiscount(disc){
+   if(!disc||disc.product!==product||disc.amount!==discounted(productInfo(product).amount,disc.percent))return false;
+   coupon={code:String(disc.code),percent:disc.percent,amount:disc.amount};price=money(disc.amount);
+   const shown=dialog?.querySelector('#payment-product-price');if(shown){shown.textContent=price;const old=el('s','sp-old',money(productInfo(product).amount));old.style.cssText='display:block;font-size:13px;font-weight:600;opacity:.7';shown.prepend?.(old)}
+   return true;
+  }
+  select('mercadopago');
+  if(options.offer&&useDiscount({product,...options.offer})){select(method);message((options.offer.label?'Desconto '+options.offer.label:'Desconto')+' aplicado: '+coupon.percent+'%. Você paga '+price+'.');det.hidden=true}
+  optBtns[0].focus();return true;
  }
  /* kind 'edit': a correção única logo depois do pagamento (já existia).
     kind 'retest': refazer o teste uma vez dentro de retestDays depois do pagamento (RACKET: 90 dias), sem novo pagamento.
