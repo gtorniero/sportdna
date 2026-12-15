@@ -1,5 +1,7 @@
 # Teste A/B: ficha ideal grátis na prévia (nov/2026)
 
+> **Encerrado em 15/dez/2026** a pedido do dono: o volume não permitia medir. `FICHA_GRATIS_PCT = 0`, todos veem o painel "O que está por trás" (prévia sem ficha). Ver `docs/racket/previa-vendedora.md`.
+
 **Pergunta:** mostrar de graça a ficha ideal (faixas de peso, cabeça, swingweight e balanço) e a confiança do resultado aumenta ou diminui quem abre o checkout?
 
 - **controle:** prévia como antes ("O que está por trás", com o peso ideal e dois números que podem aparecer como "—").
