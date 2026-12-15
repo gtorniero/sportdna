@@ -1860,11 +1860,11 @@ function qrSVG(seed){
 let pixTimer=null;
 function closeModal(){clearInterval(pixTimer);$('#modalRoot').innerHTML=''}
 /* ---------- Parceria (link de escola) ----------
-   https://sportdna.com.br/racket/?parceiro=opentenis : desconto automático no relatório, sem cupom manual.
+   https://sportdna.com.br/racket/?parceiro=opentennis : desconto automático no relatório, sem cupom manual.
    O link só escolhe o cupom do parceiro; quem decide se vale (ativo, produto, %, comissão) é o servidor (/coupons/check e /orders).
    A origem fica no aparelho por 60 dias para sobreviver a recarregar, voltar outro dia ou fechar a aba. */
-const PARCEIROS={opentenis:{cupom:'OPENTENIS',nome:'Open Tênis'}};
-const PARC_KEY='sd_parceiro_v1',PARC_DIAS=60;
+const PARCEIROS={opentennis:{cupom:'OPENTENNIS',nome:'Open Tennis'},opentenis:{cupom:'OPENTENNIS',nome:'Open Tennis'}};/* opentenis: grafia antiga do link, mantida por segurança */
+const PARC_KEY='sd_parceiro_v2',PARC_DIAS=60;
 let parceiro=null;/* {slug,nome,code,percent,amount} só depois de o servidor confirmar */
 const PRECO_REL=()=>parceiro?'R$ '+(parceiro.amount/100).toFixed(2).replace('.',','):'R$ 24,99';
 function parceiroBanner(){return parceiro?`<p class="parcband" role="status"><strong>Desconto ${esc(parceiro.nome)}:</strong> relatório de <s>R$ 24,99</s> por ${PRECO_REL()}, aplicado automaticamente no pagamento.</p>`:''}

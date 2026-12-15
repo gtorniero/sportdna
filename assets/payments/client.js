@@ -248,7 +248,7 @@
     save(p);await check();
    }catch(e){message(e.message)}finally{busy=false;apply.disabled=false;cta.disabled=false}
   };
-  /* Desconto já conferido no servidor pela página (link de parceiro, ex.: Open Tênis): aplicado sozinho, sem digitar cupom.
+  /* Desconto já conferido no servidor pela página (link de parceiro, ex.: Open Tennis): aplicado sozinho, sem digitar cupom.
      O servidor confere de novo ao criar o pedido; aqui só mostramos o preço final antes de pagar. */
   function useDiscount(disc){
    if(!disc||disc.product!==product||disc.amount!==discounted(productInfo(product).amount,disc.percent))return false;
