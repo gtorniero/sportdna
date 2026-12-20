@@ -187,7 +187,7 @@
   const lbl=el('p','sp-lbl','Como você quer pagar?');lbl.id='paymentMethodLabel';body.append(lbl);
   const opts=el('div','sp-opts');opts.setAttribute('role','group');opts.setAttribute('aria-labelledby','paymentMethodLabel');body.append(opts);
   let method='mercadopago';const optBtns=[];
-  for(const [provider,title,sub,icon] of [['mercadopago','Pix','Aprovação na hora, pelo app do seu banco',ICON.pix],['stripe','Cartão de crédito ou débito','Pagamento seguro pela Stripe',ICON.card]]){
+  for(const [provider,title,sub,icon] of [['mercadopago','Pix','Aprovação na hora, pelo app do seu banco',ICON.pix],['stripe','Cartão de crédito ou débito','Apple Pay, Google Pay ou cartão: rápido e seguro, pela Stripe',ICON.card]]){
    const b=el('button','sp-opt');b.type='button';b.provider=provider;
    const ic=el('span');ic.innerHTML=icon;ic.style.display='flex';const txt=el('span');txt.append(el('b',null,title),el('small',null,sub));
    const ck=el('span','sp-ck');ck.setAttribute('aria-hidden','true');b.append(ic,txt,ck);
