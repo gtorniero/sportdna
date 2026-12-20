@@ -23,6 +23,16 @@ Os itens abaixo continuam valendo para os outros mercados e para sair do beta. J
 
 Nada abaixo foi feito em produção. Cada item precisa da aprovação do dono.
 
+## Regra: português e inglês andam juntos (pedido do dono, dez/2026)
+
+- Toda mudança no `racket/index.html` (ou no `assets/payments/client.js`) entra no inglês **no mesmo pull request**:
+  1. Rode `node racket/tools/i18n/build.mjs`.
+  2. Traduza o que aparecer em `racket/tools/i18n/faltando.json` (vai para `racket/tools/i18n/en.json`).
+  3. Ajuste em `racket/tools/i18n/patches.mjs` as regras que pararem de achar o texto.
+  4. Rode `node racket/tools/i18n/paridade.mjs` e `node --test racket/tools/i18n/checkout.test.mjs`.
+- O que é só do Brasil fica fora do inglês por regra no `patches.mjs`: Pix, real, cupons, parceria com desconto (Open Tennis), ofertas de corda e de raquete do Mercado Livre.
+- O build troca todo "pol²" que sobra no código por "sq in".
+
 ## Técnico
 
 - [ ] **Domínio.** Decidir onde a versão em inglês vive.

@@ -177,7 +177,9 @@ const outputs = {};
 for (const [m, [code, , , report]] of Object.entries(MARKETS)) {
   const live = LIVE[m]; // ao vivo: a mesma medição do site (GA4, Google Ads e pixel da Meta, com aceite)
   let html = page.replace('__MARKET__', code).replace('__SEO__', seo(m)).replace(PAYSCRIPTS, () => inject(!!live))
-    .replace('__MEASURE__', live ? '<script src="/assets/measurement.js"></script>' : `<script>\n${MEASURE}</script>`).split('{REPORT}').join(report);
+    .replace('__MEASURE__', live ? '<script src="/assets/measurement.js"></script>' : `<script>\n${MEASURE}</script>`).split('{REPORT}').join(report)
+    // unidade de cabeça que sobra no código (rótulos e fichas montados no JS): no inglês é sempre sq in
+    .split('pol²').join('sq in');
   outputs[live ? `${live}/index.html` : `intl/en-${m}/racket/index.html`] = html;
 }
 outputs['en/assets/checkout.en.js'] = '/* Gerado por racket/tools/i18n/build.mjs a partir de assets/payments/client.js. Não editar à mão. */\n' + client;

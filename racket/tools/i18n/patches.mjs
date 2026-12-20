@@ -11,6 +11,9 @@ export const page = [
  // ---------- ofertas de corda do Mercado Livre: só na versão brasileira (tests/string-affiliates.test.mjs) ----------
  { find: /<script src="\/racket\/cordas-afiliados\.js\?v=[0-9a-z]+"><\/script>\n?/, replace: '' },
 
+ // ---------- parceria com desconto (ex.: Open Tennis): só no Brasil, em real e com Pix ----------
+ { find: /const PARCEIROS=\{[^\n]*?\};/, replace: 'const PARCEIROS={};' },
+
  // ---------- números e preços ----------
  { find: "const fmt=n=>n.toLocaleString('pt-BR');", replace: "const fmt=n=>n.toLocaleString('en-US');" },
  { find: "const dec=n=>(+n).toFixed(1).replace('.',',');", replace: 'const dec=n=>(+n).toFixed(1);' },
@@ -35,7 +38,7 @@ export const page = [
  // seletor de idioma: na página em inglês, o inglês é o atual
  { find: 'aria-current="page" aria-label="Português">', replace: 'aria-label="Português">' },
  { find: 'hreflang="en-US" aria-label="English">', replace: 'hreflang="en-US" aria-current="page" aria-label="English">' },
- { find: 'Pagamento único por cartão ou Pix. O relatório sai na hora', replace: 'Pagamento único por cartão. O relatório sai na hora' },
+ { find: 'Pagamento único por cartão ou Pix. Sai na hora', replace: 'Pagamento único por cartão. Sai na hora' },
  { find: '        <li>Onde é fácil ou difícil de achar cada raquete no Brasil</li>\n', replace: '' },
 
  // ---------- sem compra de raquetes: nenhum card de loja, afiliado ou comparação de preço ----------
@@ -58,7 +61,7 @@ export const page = [
  { find: "saveRevision('racket-report','retest')", replace: "saveRevision('racket-report-intl','retest')" },
  // simulação liberada fora dos domínios de produção; em produção, sem checkout carregado, nunca libera (payDown)
  { find: 'const PAY_DEV=/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname);', replace: 'const PAY_DEV=!/(^|\\.)sportdna\\.com(\\.br)?$/.test(location.hostname);' },
- { find: "  const price=isCmp?4.99:24.99;\n  const label=isCmp?'Comparador ilimitado':'Relatório RACKET DNA';\n  const code='00020126580014BR.GOV.BCB.PIX0136SIMULACAO-RACKETDNA-'+Date.now().toString(36).toUpperCase()+'5204000053039865406'+price.toFixed(2)+'5802BR5909SPORT DNA6009SAO PAULO6304SIMU';",
+ { find: "  const price=isCmp?4.99:(parceiro?parceiro.amount/100:24.99);\n  const label=isCmp?'Comparador ilimitado':'Relatório RACKET DNA';\n  const code='00020126580014BR.GOV.BCB.PIX0136SIMULACAO-RACKETDNA-'+Date.now().toString(36).toUpperCase()+'5204000053039865406'+price.toFixed(2)+'5802BR5909SPORT DNA6009SAO PAULO6304SIMU';",
    replace: "  const label='Relatório RACKET DNA';" },
  { find: /<div class="phead"><div><p class="eyebrow">Pagamento via Pix<\/p>[\s\S]*?<input type="email" id="pxE" placeholder="voce@email.com" style="width:100%">`\}/,
    replace: "<div class=\"phead\"><div><p class=\"eyebrow\">Test checkout</p><h3 id=\"pxT\">${label}</h3></div><button class=\"btn btn-ghost btn-sm\" id=\"pxX\" type=\"button\" aria-label=\"Close\">Close</button></div>\n    <div class=\"phead\"><span class=\"mono\" style=\"font-size:28px;font-weight:700\">${window.RK_INTL.report}</span><span class=\"muted\">one-time payment</span></div>\n    <div id=\"pxBody\">\n      <p class=\"note\" style=\"margin:8px 0\">This preview has no live checkout. The button below simulates an approved card payment in the Stripe sandbox flow. No card is charged.</p>" },
@@ -109,5 +112,5 @@ export const client = [
  { find: "body:JSON.stringify({id:p.id,token:p.token,product,provider,meta:window.BTWMetaConsent?.context(),", replace: "body:JSON.stringify({id:p.id,token:p.token,product,provider,market:window.RK_INTL?.market,meta:window.BTWMetaConsent?.context()," },
  // sem código promocional na versão de teste (o servidor recusa promo para o produto internacional)
  { find: "det.append(promoLbl,row);body.append(det);", replace: 'det.append(promoLbl,row);' },
- { find: "  select('mercadopago');optBtns[0].focus();return true;", replace: "  select('stripe');optBtns[0].focus();return true;" },
+ { find: "  select('mercadopago');\n  if(options.offer&&", replace: "  select('stripe');\n  if(options.offer&&" },
 ];
