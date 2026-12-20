@@ -9,6 +9,17 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rk.win .nm i{background:color-mix(in srgb,var(--ball) 28%,transparent)}}
 :root[data-theme="dark"] .rk.win .nm i{background:color-mix(in srgb,var(--ball) 28%,transparent)}
 .corda-buy{margin-top:12px}.corda-buy a{display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:10px;background:var(--pri,#0E4D64);color:var(--pri-ink,#fff);font-weight:700;text-decoration:underline;font-size:14px}.corda-buy small{display:block;margin-top:6px;font-size:11px;color:var(--muted);line-height:1.5}.corda-buy a:focus-visible{outline:3px solid #0E4D64;outline-offset:3px}@media print{.corda-buy{display:none}}
+
+.sr2 h2{margin:0 0 8px;font:800 28px/1.1 'Archivo',var(--f-display)}
+.srchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.srchips span{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+.srl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.srl li{position:relative;padding-left:26px;font-weight:600}
+.srl li:before{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800}
+.srl.ok li:before{content:"✓";background:var(--pri);color:var(--pri-ink)}.srl.up li:before{content:"↑";background:var(--ink);color:var(--bg)}
+.srlock{display:flex;gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--surface);font-weight:700}.srlock svg{flex:none;width:22px;height:22px}
+.t10{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}.t10 li{display:grid;grid-template-columns:36px minmax(0,1fr) 48px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.t10 li:last-child{border-bottom:0}
+.t10 .pos{font-weight:800;color:var(--muted)}.t10 .tpct{text-align:right;font-weight:800;filter:blur(5px)}
+.lockpill{background:var(--ink);color:var(--bg);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.parcband{margin:0 0 14px;padding:12px 16px;border-radius:12px;background:var(--ball);color:var(--ball-ink);font-weight:600}.parcband s{opacity:.75}
 </style><!-- SEO_START -->
 <title>Which Tennis Racket Should You Buy? | RACKET DNA</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -601,7 +612,9 @@ details.cmpbox[open]{background:var(--surface)}
 /* rodada 23: bloco da raquete atual e card do resultado em destaque (azul-petróleo bem claro, AA nos dois temas) */
 .curbox .curl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
 .curbox .rname{margin:2px 0 6px}.curbox .curv{margin:0}.curbox .curf{text-align:right}.curbox .fit{font-size:38px}
-.venda{border:2px solid var(--ball);background:color-mix(in srgb,var(--ball) 10%,var(--surface))}.venda h2{margin:0 0 12px;font:800 26px/1.15 'Archivo',var(--f-display)}
+.venda{border:0;background:#0E4D64;color:#FFFFFF}.venda .eyebrow{color:#DDF247}.venda .vlist svg{color:#DDF247}.venda .note{color:rgba(255,255,255,.85)}.venda b{color:#FFFFFF}
+.vcall{margin:16px 0 0;padding:18px;border-radius:16px;background:var(--surface);border:2px solid var(--pri);display:flex;flex-direction:column;gap:10px}.vcall .vq{margin:0;display:flex;gap:10px;align-items:center;font:800 26px/1.15 'Archivo',var(--f-display)}.vcall .vq svg{flex:none;width:28px;height:28px;color:var(--pri)}.vcall .vs{margin:0;font-size:16px;font-weight:600}.vcall .vbtn{margin-top:4px}@media (max-width:600px){.vcall .vq{font-size:21px}.vcall .vq svg{width:24px;height:24px}}
+.sr2 .freebadge{font-size:15px;padding:7px 14px}.venda h2{margin:0 0 12px;font:800 26px/1.15 'Archivo',var(--f-display)}
 .vlist{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px}.vlist li{display:flex;gap:12px;align-items:flex-start;font-size:16px;font-weight:600}.vlist svg{flex:none;width:24px;height:24px;color:var(--pri);margin-top:1px}
 .vbtn{width:100%}
 .cordal{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
@@ -702,6 +715,7 @@ details.more[open]>summary{margin-bottom:10px}
         <p class="eyebrow">Racket lab</p>
         <h1>The right racket for your game. And for your arm.</h1>
         <p class="lead">We match your body, level and game against <b><span data-n="rk">183</span> measured rackets</b>. The preview is free. You only pay if you want the full report.</p>
+        <p id="parcLand" hidden></p>
         <div class="ctamain">
           <button class="btn btn-go btn-hero" id="start" type="button" aria-describedby="startSub">Take my free test <span aria-hidden="true">→</span></button>
           <span class="ctasub" id="startSub"><span id="nSubQ">19–28</span> questions · 3 minutes · no sign-up</span>
@@ -1358,7 +1372,7 @@ function duelHTML(a,b,withFit){
   const fa=withFit&&RES?RES.all.find(x=>x.r.id===a.id):null,fb=withFit&&RES?RES.all.find(x=>x.r.id===b.id):null;
   const mao=maoCurta(a,b);
   const leitura=`<div class="verdict"><p style="margin:0"><strong>What changes in your hand</strong>${mao.length?`, from the ${esc(a.model)} to the ${esc(b.model)}:`:': the two are very similar.'}</p>${mao.length?`<ul class="why maoc">${mao.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}<p class="note" style="margin:6px 0 0">${fa?'The DNA Score compares each one with your profile, not with each other.':'The numbers show how each racket behaves, not which one is better. Take the test to see which one fits your game.'}</p></div>`;
-  const sp=[['wt','wt',' g',0],['sw','sw','',0],['bal','bal',' mm',0],['ra','ra',' RA',0],['head','head',' pol²',0],['pat','pat','',1],['Price','price','',2]];
+  const sp=[['wt','wt',' g',0],['sw','sw','',0],['bal','bal',' mm',0],['ra','ra',' RA',0],['head','head',' sq in',0],['pat','pat','',1],['Price','price','',2]];
   const series=[{name:a.model,v:a.ix},{name:b.model,v:b.ix,b:true}];if(T)series.push({name:'Your ideal',v:T,ideal:true});
   return `<div class="dhead"><div class="a"><p class="eyebrow">${esc(a.brand)}</p><h3>${esc(a.model)}</h3></div><div class="vs" aria-hidden="true">×</div><div class="b"><p class="eyebrow">${esc(b.brand)}</p><h3>${esc(b.model)}</h3></div></div>
   ${fa?`<div class="cmpfit"><div class="kpi"><b>${fa.fit}%</b><span>DNA Score for you</span></div><div class="kpi" style="text-align:right"><b>${fb.fit}%</b><span>DNA Score for you</span></div></div>`:''}
@@ -1380,7 +1394,7 @@ function duelBadge(){$('#duelBadge').textContent=duelOpen()?'Comparison unlocked
 const REPORT_PITCH=`<ul><li>Your top 3 rackets, plus your full top 10</li><li>Unlimited comparisons across all ${RK.length} rackets, with each one's DNA Score for you</li><li>Strings and tension for the new racket and for your current one</li><li>Free retest within 90 days and a 7-day money-back guarantee</li></ul>`;
 function duelLock(){
   $('#duelOut').innerHTML=`<div class="single" style="padding:8px 0"><p class="eyebrow">You've already used your free comparison</p><h3 style="margin:6px 0 10px">Compare as many rackets as you like in the report</h3>
-  <div class="plan best" style="max-width:520px"><h3>RACKET DNA Report</h3><span class="price">US$9.99</span><span class="promotag" style="align-self:flex-start">Limited-time offer</span>${REPORT_PITCH}<button class="btn btn-go" type="button" data-rep>Take the test · free preview</button></div></div>`;
+  <div class="plan best" style="max-width:520px"><h3>RACKET DNA Report</h3><span class="price">${PRECO_REL()}</span><span class="promotag" style="align-self:flex-start">Limited-time offer</span>${REPORT_PITCH}<button class="btn btn-go" type="button" data-rep>Take the test · free preview</button></div></div>`;
   $('#duelOut [data-rep]').onclick=()=>{exampleSession=false;Object.keys(A).forEach(k=>delete A[k]);step=0;show('quiz');renderQs()};
 }
 function renderDuel(){
@@ -1564,7 +1578,7 @@ function penalties(r,c,tw){
   if(A.arm&&A.arm!=='no'&&r.wt<P.bracoLeve.g)add(P.bracoLeve.base+(P.bracoLeve.g-r.wt)*P.bracoLeve.porG,`Too light (${r.wt} g) for someone who has or had arm pain: light rackets tend to transmit more shock`);
   {const F=P.pesadaFraco;if(A.str==='low'&&r.wt>=F.g)add(F.base+(r.wt-F.g)*F.porG,`Heavy (${r.wt} g) for your strength`);}
   if(A.lvl==='beg'){const I=P.iniciante,k=inicPequeno()?'low':(A.str||'mid'),pm=I.peso[k]||I.peso.mid,sm=I.sw[k]||I.sw.mid,ex=[];
-    if(r.wt>pm)ex.push([(r.wt-pm)*I.porG,`${r.wt} g`]);if(r.sw>sm)ex.push([(r.sw-sm)*I.porSw,`swingweight ${r.sw}`]);if(r.head<I.cabecaMin)ex.push([2,`head ${r.head} pol²`]);if(r.pat==='18x20')ex.push([2,'18×20 pattern']);
+    if(r.wt>pm)ex.push([(r.wt-pm)*I.porG,`${r.wt} g`]);if(r.sw>sm)ex.push([(r.sw-sm)*I.porSw,`swingweight ${r.sw}`]);if(r.head<I.cabecaMin)ex.push([2,`head ${r.head} sq in`]);if(r.pat==='18x20')ex.push([2,'18×20 pattern']);
     if(ex.length)add(I.base+ex.reduce((s,x)=>s+x[0],0),`Not a beginner-friendly frame: ${ex.map(x=>x[1]).join(', ')}`)}
   if(giraNaMao()&&A.lvl!=='adv'&&r.head<P.gira.cabeca)add(P.gira.peso,`Head size ${r.head} sq in: twists more on mishits`);
   {const N=P.nicho,m=N.marginal.includes(r.brand),n=N.nicho.includes(r.brand);
@@ -1690,7 +1704,7 @@ const SPEC=[
   {k:'sw',l:'Swingweight',u:'',lo:'quicker',hi:'more mass behind the ball'},
   {k:'bal',l:'Unstrung balance',u:' mm',lo:'head-light',hi:'head-heavy'},
   {k:'ra',l:'Stiffness',u:' RA',lo:'softer',hi:'firmer'},
-  {k:'head',l:'Head size',u:' pol²',lo:'more precision',hi:'more forgiveness'}
+  {k:'head',l:'Head size',u:' sq in',lo:'more precision',hi:'more forgiveness'}
 ];
 function specBars(main,cur,Z,alt){
   return `<div class="sbars">${SPEC.map(s=>{const [a,b0]=RANGE(s.k);const b=b0===a?a+1:b0;const P=v=>cl((v-a)/(b-a)*100,0,100);
@@ -1745,34 +1759,10 @@ function painNote(rep){
 }
 /* oculta texto no grátis: o conteúdo real não vai para a página, só um molde do mesmo tamanho */
 const mask=t=>`<span class="sr-only">Available in the report.</span><span class="mk" aria-hidden="true">${String(t).replace(/<[^>]+>/g,' ').replace(/[^\s.,:]/g,'x')}</span>`;
-function diagnosis(free=true){
-  const {c,curFit,T,ranked}=RES;if(!c)return '';
-  const good=KEYS.filter(k=>T[k]>=5.5&&Math.abs(c.ix[k]-T[k])<=1).map(k=>LBL[k].toLowerCase());
-  const bad=curFit.pen.slice(0,3).map(p=>p[1]);
-  const gaps=KEYS.map(k=>({k,d:T[k]-c.ix[k]})).filter(x=>x.d>=1.5).sort((a,b)=>b.d-a.d).slice(0,2);
-  const extra=[];
-  if(A.why==='pain'||A.arm!=='no')extra.push(`${gl('arm')} for yours: ${dec(c.ix.arm)} out of 10 (${armTxt(c.ix.arm).toLowerCase()}).`);
-  {const d=c.wt-RES.tw;if(Math.abs(d)>=6&&Math.abs(d)<=8)extra.push(`Weight: slightly ${d>0?'heavier':'lighter'} than ideal (${Math.abs(d)} g), nothing significant.`)}
-  if(A.restr==='zero'||A.restr==='never')extra.push('Strings that are never replaced lose tension and stiffen, and some of the pain and lack of control may come from them. Restringing is the first step, with or without a new racket.');
-  if(!free&&A.why==='broken'&&curFit.fit>=ranked[0].fit-6)extra.push('It still suits you well. A new one of the same model would be a safe choice; the recommendation shows whether there\'s something better.');
-  if(A.why==='level'&&c.ix.control<T.control-1)extra.push('For your current level, it gives you less control than your game needs.');
-  const jn=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];
-  const fitHTML=free?mask(curFit.fit+'%'):curFit.fit+'%';const V=vereditoAtual(curFit);
-  const gapTxt=gaps.map(x=>`${gl(x.k,LBL[x.k])}: ${dec(c.ix[x.k])} against a target of ${dec(T[x.k])}`);
-  /* rodada 28: na prévia o formato é sempre o mesmo (2 linhas borradas em "O que falta", 2 itens em "O que pesa contra"), para a estrutura não entregar o veredito */
-  if(free)while(gapTxt.length<2)gapTxt.push('Control: 0.0 against a target of 0.0');
-  let contra=(bad.length?bad:[free?'Its strengths are listed above; the full score and verdict are in the report':V&&V.pos===1?'Nothing critical':'Nothing critical: switching would be fine-tuning']).map(x=>x.replace(/\.$/,''));
-  if(free){contra=contra.slice(0,2);while(contra.length<2)contra.push('Detail available in the full report')}
-  return `<div class="panel${free?' freecard':''}"><div class="phead"><div>${free?'<p class="freebadge">Free</p>':''}<h3>Your racket, analyzed</h3><p class="muted" style="margin:2px 0 0">Your ${esc(curLabel())}</p></div>${free?'':`<div style="text-align:right"><div class="fit" style="font-size:34px">${fitHTML}</div><span class="note">${gl('fit')} for you</span></div>`}</div>
-  ${free?'':vereditoHTML(V)}
-  <div class="two"><div><p class="eyebrow" style="margin-bottom:6px">Where it delivers</p><p>${good.length?'It delivers what you ask for in '+jn(good)+'.':(f=>free?`Its strengths are ${f}.`:V&&V.k==='match'?`Overall it's close to your profile; its strengths are ${f}.`:`Its strengths are ${f}, but none of the attributes your game needs most is on target.`)(jn(KEYS.slice().sort((a,b)=>c.ix[b]-c.ix[a]).slice(0,2).map(k=>LBL[k].toLowerCase())))}</p>${gapTxt.length?`<p class="eyebrow" style="margin:12px 0 6px">What's missing</p><p>${free?gapTxt.map(mask).join('<br>'):gapTxt.join('<br>')}</p>`:''}</div>
-  <div><p class="eyebrow" style="margin-bottom:6px">What counts against it</p><ul class="why">${contra.map((x,i)=>`<li>${free&&i>0?mask(x+'.'):x+'.'}</li>`).join('')}</ul></div></div>
-  ${extra.length?`<p class="muted">${extra.join(' ')}</p>`:''}${curOldNote()?`<p class="note" style="margin:0">${curOldNote()}</p>`:''}${free?'<p class="note" style="margin:0">Your racket\'s score, what it\'s missing and a side-by-side with the recommended one are all in the full report.</p>':''}</div>`;
-}
 /* Teste A/B (nov/2026): metade de quem chega pela primeira vez vê a ficha ideal grátis na prévia.
    FICHA_GRATIS_PCT = 50 roda o teste; 100 mostra a ficha para todos; 0 volta à prévia antiga para todos.
    Com 0 ou 100 o grupo sai do aparelho e a medição para de mandar ab_ficha. Leitura: docs/racket/ab-ficha-gratis.md */
-const FICHA_GRATIS_PCT=50;
+const FICHA_GRATIS_PCT=0;
 const AB_KEY='sd_ab_ficha_v1';
 const abFicha=(()=>{
   if(FICHA_GRATIS_PCT>=100||FICHA_GRATIS_PCT<=0){try{localStorage.removeItem(AB_KEY)}catch(e){}return FICHA_GRATIS_PCT>=100?'ficha':'controle'}
@@ -1805,46 +1795,61 @@ const WANT_TXT={power:'more power',control:'more control',comfort:'more comfort'
 const jnE2=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0]||'';
 function pedidos(){const w=wants().filter(k=>KEYS.includes(k));if(w.length)return {keys:w.slice(0,2),pediu:true};
   return {keys:KEYS.slice().sort((a,b)=>RES.T[b]-RES.T[a]).slice(0,2),pediu:false}}
-const VICO={v:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',up:'<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>',rk:'<path d="M5 6h14M5 12h10M5 18h6"/>',st:'<path d="M4 4l16 16M20 4L4 20M12 2v20M2 12h20"/>',vs:'<path d="M8 4v16M16 4v16M3 9h5M16 15h5"/>'};
+const VICO={pdf:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',v:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',up:'<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>',rk:'<path d="M5 6h14M5 12h10M5 18h6"/>',st:'<path d="M4 4l16 16M20 4L4 20M12 2v20M2 12h20"/>',vs:'<path d="M8 4v16M16 4v16M3 9h5M16 15h5"/>'};
+/* prévia vendedora (dez/2026, pedido do Gui): a prévia grátis mostra só a raquete da pessoa, o que ela traz e onde dá para melhorar.
+   Sem nota, sem match, sem veredito (manter ou trocar) e sem porcentagem de nenhuma raquete: isso tudo é o que o relatório vende. */
+function suaRaquete(){
+  const {c,T}=RES,P=pedidos(),jn=jnE2;
+  if(!c){
+    const alvo=jn(P.keys.map(k=>LBL[k].toLowerCase()));
+    return `<section class="panel freecard sr2" aria-labelledby="srT"><p class="freebadge">Free</p>
+      <h2 id="srT">Your game: ${esc(archetype())}</h2>
+      <p>Your game mainly calls for <strong>${alvo}</strong>. ${A.cur==='other'?'Since your racket isn\'t in our catalog, the report compares rackets by what your game needs and also gives the string and tension for yours.':'With that, the engine compared all '+RK.length+' rackets in the catalog against your body, your arm and your game.'}</p>
+      <div class="vcall"><p class="vq"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Which rackets deliver that?</span></p><p class="vs">Your ranking, with each racket's match for your game, is already calculated. It's ready to open.</p>
+      <button class="btn btn-go btn-hero vbtn" type="button" data-buy="2" data-position="preview_verdict">See your full report · ${PRECO_REL()}</button></div></section>`;
+  }
+  const prio=KEYS.slice().sort((a,b)=>T[b]-T[a]);
+  let bom=prio.filter(k=>T[k]>=5.5&&c.ix[k]>=T[k]-.8).slice(0,2);
+  const forteDela=KEYS.slice().sort((a,b)=>c.ix[b]-c.ix[a]);
+  if(!bom.length)bom=forteDela.slice(0,2);
+  const traz=bom.map(k=>({power:'Power on the ball without forcing your arm',control:'Control to put the ball where you want',spin:'Spin to make the ball dip and kick up more',comfort:'Comfort: impact reaches your arm more softly',maneuver:'A light feel in the hand to react fast',stability:'Stability against heavy balls'}[k]));
+  const melh=prio.filter(k=>T[k]-c.ix[k]>=1).slice(0,2).map(k=>({power:'More power',control:'More control',spin:'More spin',comfort:'More comfort for your arm',maneuver:'Lighter in the hand',stability:'More stability'}[k])+' than it delivers today');
+  melh.push(A.restr==='zero'||A.restr==='never'?'The string: string that is never replaced goes stiff and costs you control and comfort':'String and tension: the cheapest way to get more out of the racket');
+  const chips=[`${c.wt} g`,`${c.head} sq in`,c.pat.replace('x','×')];
+  return `<section class="panel freecard sr2" aria-labelledby="srT"><p class="freebadge">Free · your racket</p>
+    <h2 id="srT">${esc(curLabel())}</h2>
+    <div class="srchips" aria-label="Basic specs">${chips.map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="two"><div><p class="eyebrow">What it gives you</p><ul class="srl ok">${traz.map(x=>`<li>${x}.</li>`).join('')}</ul></div>
+    <div><p class="eyebrow">Where you can improve</p><ul class="srl up">${melh.slice(0,3).map(x=>`<li>${x}.</li>`).join('')}</ul></div></div>
+    ${curOldNote()?`<p class="note" style="margin:0">${curOldNote()}</p>`:''}
+    <div class="vcall"><p class="vq"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Should you keep or switch your ${esc(c.model)}?</span></p><p class="vs">The verdict and its match for your game are already calculated in your report. It's ready to open.</p>
+    <button class="btn btn-go btn-hero vbtn" type="button" data-buy="2" data-position="preview_verdict">See your full report · ${PRECO_REL()}</button></div></section>`;
+}
 function vendaCard(){
   const c=RES.c,P=pedidos(),alvo=jnE2(P.keys.map(k=>WANT_TXT[k]));
   const it=[];
-  if(c)it.push(['v','The verdict: keep it or switch, with your racket\'s DNA Score.']);
-  it.push(['up',P.pediu?`You asked for ${alvo}: see which rackets deliver more of it${c?' than yours':''}.`:`Your game calls for ${alvo}: see which rackets deliver more of it${c?' than yours':''}.`]);
-  it.push(['rk',`Your full ranking across all ${RK.length} rackets in the catalog.`]);
-  it.push(['st','The right string, gauge and tension for your game and your arm.']);
-  it.push(['vs',c?`A side-by-side comparison: your ${esc(curLabel())} vs. the top pick.`:'A side-by-side comparison of the rackets that fit you best.']);
-  return `<section class="panel venda" aria-labelledby="h-venda"><h2 id="h-venda">${c?'Is your racket worth keeping? Find out in the report.':'Which racket is right for you? Find out in the report.'}</h2>
+  if(c)it.push(['v',`<b>The verdict on your ${esc(c.model)}:</b> keep it or switch, with its match for your game.`]);
+  it.push(['rk',`<b>The 10 best rackets for your profile</b>, out of ${RK.length}, with each one's match.`]);
+  it.push(['up',`<b>${P.pediu?'You asked for':'Your game calls for'} ${alvo}:</b> which rackets deliver more of it${c?' than yours':''}, with local prices.`]);
+  it.push(['st',`<b>The ideal string:</b> type, gauge and 3 options, plus the right tension${c?' for the new racket and yours':''}.`]);
+  it.push(['vs',`<b>Side by side:</b> ${c?`your ${esc(c.model)} vs. the top pick`:'the rackets that fit you best'}, plus an unlimited comparison tool.`]);
+  it.push(['pdf','<b>Who plays with them and what testers say</b>, in a 5-page PDF to take to the store.']);
+  return `<section class="panel venda" aria-labelledby="h-venda"><p class="eyebrow">What's ready for you</p><h2 id="h-venda">${c?`Your report is already calculated. It's ready to open.`:'Your report is already calculated. It\'s ready to open.'}</h2>
     <ul class="vlist">${it.map(([i,t])=>`<li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${VICO[i]}</svg><span>${t}</span></li>`).join('')}</ul>
-    <button class="btn btn-go btn-hero vbtn" type="button" data-buy="2" data-position="preview_value">See my full report · US$9.99</button></section>`;
+    <button class="btn btn-go btn-hero vbtn" type="button" data-buy="2" data-position="preview_value">Open my report · ${PRECO_REL()}</button>
+    <p class="note" style="margin:10px 0 0">One-time card payment. Ready instantly, also as a PDF. 7-day guarantee.</p></section>`;
+}
+/* top 10 travado: posições sem modelo e sem porcentagem (nada do resultado real vai para a página) */
+function top10Travado(){
+  const rows=Array.from({length:10},(_,i)=>`<li><span class="pos">${i+1}º</span><span class="blur" aria-hidden="true">XXXXXXX XXXXX ${'X'.repeat(3+(i*7)%6)}</span><span class="tpct" aria-hidden="true">??%</span></li>`).join('');
+  return `<section class="panel" aria-labelledby="t10T"><div class="phead"><div><p class="eyebrow">Your ranking</p><h2 id="t10T" style="margin:2px 0 0">The 10 rackets for your profile</h2></div><span class="lockpill">In the report</span></div>
+    <ol class="t10" aria-label="List hidden until unlocked">${rows}</ol>
+    <button class="btn btn-go" type="button" data-buy="2" data-position="preview_primary" style="width:100%;margin-top:12px">See my 10 rackets · ${PRECO_REL()}</button></section>`;
 }
 function renderPreview(){
   const {ranked,conf,T,curFit,c}=RES;const top=ranked.slice(0,3);
   const BB=`<div class="backbar"><button class="btn btn-ghost btn-sm" type="button" data-back="quiz">← Back to my answers</button><button class="btn btn-ghost btn-sm" type="button" data-back="landing">Home</button></div>`;
-  $('#preview').innerHTML=BB+juniorNote()+painNote()+diagnosis()+vendaCard()+`
-  <div class="panel">
-    <div class="hook">
-      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-        <p class="eyebrow">Analysis complete</p>
-        <h2>We found the 3 rackets that best match your game.</h2>
-        <p style="margin:0"><strong>The full report includes:</strong></p>
-        <ul style="margin:0;padding-left:20px">
-          <li>A full diagnosis of your current racket and how it compares with the new one, if you told us what you play with.</li>
-          <li>The 3 right strings for your game, with gauge and tension.</li>
-          <li>Unlimited comparisons to put rackets side by side.</li>
-        </ul>
-        <p class="promo" style="margin:0"><span class="promotag">Limited-time offer</span></p>
-        <button class="btn btn-go" type="button" data-buy="2" data-position="preview_primary" style="width:100%">Reveal my rackets · US$9.99</button>
-        <p class="note" style="margin:0">One-time card payment. Your report opens instantly, with a PDF to keep. Includes comparisons, a free retest within 90 days and a 7-day money-back guarantee.</p>
-        <div class="fin">${top.map((x,i)=>`
-        <div class="finrow"><span class="pos">${i+1}º</span>
-          <div><span class="blur" aria-label="Model hidden until you unlock the report">${x.r.brand.replace(/./g,'X')} ${x.r.model.replace(/[^ ]/g,'X')}</span><div class="meter"><i style="width:${x.fit}%"></i></div></div>
-          <span class="pct">${x.fit}%</span></div>`).join('')}
-      </div>
-      </div>
-      <figure class="rpeek"><img src="../assets/reports/racket.webp" alt="Blurred preview of a full RACKET DNA report" loading="lazy"><figcaption>Full report · 5-page PDF</figcaption></figure>
-    </div>
-  </div>
+  $('#preview').innerHTML=BB+parceiroBanner()+juniorNote()+painNote()+suaRaquete()+vendaCard()+top10Travado()+`
   ${abFicha==='ficha'?fichaGratis():`<div class="panel">
     <p class="eyebrow">What's behind it</p>
     <div class="kpis">
@@ -1864,9 +1869,10 @@ function renderPreview(){
     <div class="single">
       <p class="eyebrow">One report, everything included</p>
       <h2 style="margin:6px 0 4px">RACKET DNA Report</h2>
-      <div class="row" style="gap:10px;align-items:baseline;margin-bottom:12px"><span class="price mono" style="font-size:40px;font-weight:600;letter-spacing:-.03em">US$9.99</span><span class="promotag">Limited-time offer</span><span class="muted">one-time card payment</span></div>
+      <div class="row" style="gap:10px;align-items:baseline;margin-bottom:12px"><span class="price mono" style="font-size:40px;font-weight:600;letter-spacing:-.03em">${PRECO_REL()}</span>${parceiro?`<span class="promotag">Discount ${parceiro.nome} · ${parceiro.percent}%</span>`:'<span class="promotag">Limited-time offer</span>'}<span class="muted">one-time card payment</span></div>
       <ul>
-        <li>The 3 best-fitting rackets, revealed, plus the top 10 ranking</li>
+        <li>The verdict on your current racket: keep it or switch, with its match</li>
+        <li>The 10 rackets that best fit your profile, revealed, with each one's match</li>
         <li>Specs vs. the catalog, a weight × swingweight map and Arm Comfort before and after</li>
         <li>A full diagnosis of your current racket</li>
         <li>The 3 right strings for your game, and the tension for the new racket and yours</li>
@@ -1893,11 +1899,40 @@ function qrSVG(seed){
 }
 let pixTimer=null;
 function closeModal(){clearInterval(pixTimer);$('#modalRoot').innerHTML=''}
+/* ---------- Parceria (link de escola) ----------
+   https://sportdna.com.br/racket/?parceiro=opentennis : desconto automático no relatório, sem cupom manual.
+   O link só escolhe o cupom do parceiro; quem decide se vale (ativo, produto, %, comissão) é o servidor (/coupons/check e /orders).
+   A origem fica no aparelho por 60 dias para sobreviver a recarregar, voltar outro dia ou fechar a aba. */
+const PARCEIROS={};/* opentenis: grafia antiga do link, mantida por segurança */
+const PARC_KEY='sd_parceiro_v2',PARC_DIAS=60;
+let parceiro=null;/* {slug,nome,code,percent,amount} só depois de o servidor confirmar */
+const PRECO_REL=()=>parceiro?'R$ '+(parceiro.amount/100).toFixed(2).replace('.',','):'US$9.99';
+function parceiroBanner(){return parceiro?`<p class="parcband" role="status"><strong>Discount ${esc(parceiro.nome)}:</strong> report from <s>US$9.99</s> to ${PRECO_REL()}, applied automatically at checkout.</p>`:''}
+async function iniciarParceiro(){
+  let slug=null;
+  try{const q=new URLSearchParams(location.search).get('parceiro');
+    if(q&&PARCEIROS[q.toLowerCase()]){slug=q.toLowerCase();LS.set(PARC_KEY,JSON.stringify({slug,at:Date.now()}))}
+    else{const v=JSON.parse(LS.get(PARC_KEY)||'null');if(v&&PARCEIROS[v.slug]&&Date.now()-v.at<PARC_DIAS*864e5)slug=v.slug}}catch(e){}
+  if(!slug)return;
+  const P=PARCEIROS[slug],api=window.SPORTDNA_PAYMENTS?.api;if(!api)return;
+  /* cache de 12 h: alunos da mesma escola costumam estar no mesmo Wi-Fi, e a conferência conta no limite por IP do servidor */
+  let ok=null;try{const c=JSON.parse(LS.get(PARC_KEY+'_ok')||'null');if(c&&c.slug===slug&&Date.now()-c.at<12*36e5)ok=c.d}catch(e){}
+  if(!ok){try{const r=await fetch(api+'/coupons/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'racket-report',coupon:P.cupom})});
+      const d=r.ok?await r.json():null;
+      if(d&&d.product==='racket-report'&&d.code===P.cupom&&Number.isInteger(d.amount)&&Number.isInteger(d.percent)){ok=d;LS.set(PARC_KEY+'_ok',JSON.stringify({slug,at:Date.now(),d}))}
+      else if(r.status===404){try{localStorage.removeItem(PARC_KEY);localStorage.removeItem(PARC_KEY+'_ok')}catch(e){}}
+    }catch(e){}}
+  if(!ok)return;
+  parceiro={slug,nome:P.nome,code:ok.code,percent:ok.percent,amount:ok.amount};
+  const tag=document.querySelector('.toptags .tag');if(tag)tag.textContent=`Free preview · full report ${PRECO_REL()} discounted ${P.nome}`;
+  const land=document.getElementById('parcLand');if(land)land.outerHTML=parceiroBanner().replace('<p class="parcband"','<p class="parcband" id="parcLand"');
+  if(RES&&document.getElementById('preview')&&!document.getElementById('preview').hidden)renderPreview();
+}
 /* sem o pagamento real carregado (rede, bloqueador), o site no ar não pode cair no Pix de teste: só no computador de desenvolvimento */
 const PAY_DEV=!/(^|\.)sportdna\.com(\.br)?$/.test(location.hostname);
 function payDown(){const d=document.createElement('dialog');d.setAttribute('aria-labelledby','pdT');d.style.cssText='border:0;border-radius:18px;padding:22px;max-width:420px;width:calc(100% - 24px);background:var(--bg,#fff);color:var(--ink,#111)';d.innerHTML='<h2 id="pdT" style="margin:0 0 8px;font-size:20px">Payment unavailable</h2><p style="margin:0 0 16px">We couldn\'t load the checkout right now. Check your connection, refresh the page and try again. You haven\'t been charged.</p><button type="button" class="btn btn-go" style="width:100%">Refresh the page</button>';d.querySelector('button').onclick=()=>location.reload();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
 function pix(t,position){
-  if(window.SportDNAPayments?.open('racket-report-intl',{position:position||(t==='cmp'?'comparator':'other'),example:t!=='cmp'&&exampleSession}))return;
+  if(window.SportDNAPayments?.open('racket-report-intl',{position:position||(t==='cmp'?'comparator':'other'),example:t!=='cmp'&&exampleSession,...(t!=='cmp'&&parceiro?{offer:{code:parceiro.code,percent:parceiro.percent,amount:parceiro.amount,label:parceiro.nome}}:{})}))return;
   if(!PAY_DEV){payDown();return}
   const isCmp=t==='cmp';
   const label='RACKET DNA Report';
@@ -1999,7 +2034,7 @@ function feel(r,c){
   const s=d(r.sw,c.sw);rows.push(['Swingweight',c.sw,r.sw,Math.abs(s)<4?'Same feel when swinging':s<0?'Quicker to swing, gets to the ball earlier':'More mass behind the ball, a heavier shot']);
   const b=d(r.bal,c.bal);rows.push(['Balance',`${c.bal} mm`,`${r.bal} mm`,Math.abs(b)<4?'Similar balance':b<0?'More head-light, quicker at the net':'More head-heavy, more power from the baseline']);
   const ra=d(r.ra,c.ra);rows.push(['Stiffness',`${c.ra} RA`,`${r.ra} RA`,Math.abs(ra)<3?'Similar impact':ra<0?'Softer at impact':'Firmer, more pop']);
-  const h=d(r.head,c.head);rows.push(['Head size',`${c.head} pol²`,`${r.head} pol²`,h===0?'Same sweet spot':h>0?'Bigger sweet spot, more forgiving':'Smaller sweet spot, more precision']);
+  const h=d(r.head,c.head);rows.push(['Head size',`${c.head} sq in`,`${r.head} sq in`,h===0?'Same sweet spot':h>0?'Bigger sweet spot, more forgiving':'Smaller sweet spot, more precision']);
   rows.push(['Pattern',c.pat.replace('x','×'),r.pat.replace('x','×'),c.pat===r.pat?'Same pattern':OPEN[r.pat]>OPEN[c.pat]?'More open: more spin':'Denser: more control']);
   return rows;
 }
@@ -2193,7 +2228,7 @@ function maoCurta(a,b){const d=[];
    barra fixa · 1 Seu resultado · 2 Por que combina · 3 Sua atual × a nova · 4 Alternativas · 5 Comparador · 6 Guia de compra · 7 Seu DNA · 8 Ficha técnica (recolhida, com Copiar) · 9 rodapé */
 function fichaRows(r){
   const BR={d:'Hard to find',p:'Limited availability'};
-  return [['Racket','',esc(r.name)],['Year','',r.year||'—'],['Retail price','',precoTxt(r)],['Unstrung weight','wt',r.wt+' g ('+window.RK_INTL.oz(r.wt)+' oz)'],['Unstrung balance','bal',r.bal+' mm ('+window.RK_INTL.pts(r.bal,r.len)+')'],['Swingweight','sw',String(r.sw)],['Stiffness','ra',r.ra+' RA'],['Head size','head',r.head+' pol²'],['String pattern','pat',r.pat.replace('x','×')]]
+  return [['Racket','',esc(r.name)],['Year','',r.year||'—'],['Retail price','',precoTxt(r)],['Unstrung weight','wt',r.wt+' g ('+window.RK_INTL.oz(r.wt)+' oz)'],['Unstrung balance','bal',r.bal+' mm ('+window.RK_INTL.pts(r.bal,r.len)+')'],['Swingweight','sw',String(r.sw)],['Stiffness','ra',r.ra+' RA'],['Head size','head',r.head+' sq in'],['String pattern','pat',r.pat.replace('x','×')]]
     .concat(r.tech?[['Technology','',esc(r.tech)]]:[]);
 }
 /* outras versões (pesos/padrões) da mesma família, com o DNA de cada uma */
@@ -2328,7 +2363,7 @@ function renderReport(){
     ${c?(L=>`<h3>What changes in your hand</h3>${L.length?`<ul class="why mudas">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>In your hand, the two are very similar.</p>'}`)(mudaNaMao(r,c)):''}
     ${viz('rp',series,T,r.ix,c?c.ix:null)}
   </section>`;
-    h+=`<div class="lock"><h3>#2 and #3, map, ranking, comparison and strings</h3><p class="muted">The alternatives, the catalog's weight × swingweight map, the top 10 ranking, unlimited comparisons and the strings and tension for the new racket and for yours are part of the full report, which also comes as an A4 PDF.</p><button class="btn btn-go" type="button" id="up">Unlock for US$9.99</button></div>`;
+    h+=`<div class="lock"><h3>#2 and #3, map, ranking, comparison and strings</h3><p class="muted">The alternatives, the catalog's weight × swingweight map, the top 10 ranking, unlimited comparisons and the strings and tension for the new racket and for yours are part of the full report, which also comes as an A4 PDF.</p><button class="btn btn-go" type="button" id="up">Unlock for ${PRECO_REL()}</button></div>`;
   }
   /* 8. Seu DNA: cards e compartilhar */
   h+=`<section class="panel dna" id="r-dna"><div class="dnagrid">
@@ -2657,7 +2692,7 @@ async function drawRacketCard(d=racketCardData()){
   x.fillStyle=INK;x.font='700 104px "DM Sans", sans-serif';const lines=wrapText(x,r.model,640);lines.forEach((l,i)=>x.fillText(l,90,470+i*112));
   let y=470+lines.length*112+40;
   const y0=y;let chipR=0;
-  [[r.wt+' g','weight'],[r.head+' pol²','head'],[r.ra+' RA','stiffness'],[r.pat.replace('x','×'),'pattern']].forEach(([v,l])=>{
+  [[r.wt+' g','weight'],[r.head+' sq in','head'],[r.ra+' RA','stiffness'],[r.pat.replace('x','×'),'pattern']].forEach(([v,l])=>{
     x.font='700 36px "DM Sans", sans-serif';const wv=x.measureText(v).width;x.font='500 32px "DM Sans", sans-serif';const w=wv+x.measureText(l).width+78;chipR=Math.max(chipR,90+w);
     x.fillStyle=INK;x.beginPath();x.roundRect(90,y,w,72,36);x.fill();
     x.font='700 36px "DM Sans", sans-serif';x.fillStyle='#DDF247';x.fillText(v,118,y+48);
@@ -2697,6 +2732,7 @@ window.SportDNAPayments?.register({name:'racket',keepPaidDays:90,retestDays:90,s
  unlock:(product,revised,info)=>{if(product==='racket-comparator'){cmpPaid=true;$('#duelGo').click();renderDuel()}else{exampleSession=false;tier=2;editLeft=revised?0:1;retestInfo=info?.retest||null;persist();renderReport();show('report')}}});
 /* SPORTDNA_CHECKOUT_ADAPTER_END */
 renderResume();
+iniciarParceiro();
 })();
 </script>
 

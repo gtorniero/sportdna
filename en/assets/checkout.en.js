@@ -189,7 +189,7 @@
   const lbl=el('p','sp-lbl','How would you like to pay?');lbl.id='paymentMethodLabel';body.append(lbl);
   const opts=el('div','sp-opts');opts.setAttribute('role','group');opts.setAttribute('aria-labelledby','paymentMethodLabel');body.append(opts);
   let method='stripe';const optBtns=[];
-  for(const [provider,title,sub,icon] of [['stripe','Credit or debit card','Secure payment through Stripe',ICON.card]]){
+  for(const [provider,title,sub,icon] of [['stripe','Credit or debit card','Apple Pay, Google Pay or card: fast and secure, through Stripe',ICON.card]]){
    const b=el('button','sp-opt');b.type='button';b.provider=provider;
    const ic=el('span');ic.innerHTML=icon;ic.style.display='flex';const txt=el('span');txt.append(el('b',null,title),el('small',null,sub));
    const ck=el('span','sp-ck');ck.setAttribute('aria-hidden','true');b.append(ic,txt,ck);
@@ -241,11 +241,7 @@
     // 1) cupom de desconto: não pede e-mail; o preço novo aparece antes de escolher Pix ou cartão
     let disc=null;
     try{disc=await api('/coupons/check',{method:'POST',body:JSON.stringify({product,coupon:promo.value})})}catch(e){if(e.category!=='rejected')throw e}
-    if(disc&&disc.product===product&&disc.amount===discounted(productInfo(product).amount,disc.percent)){
-     coupon={code:String(disc.code),percent:disc.percent,amount:disc.amount};price=money(disc.amount);
-     const shown=dialog?.querySelector('#payment-product-price');if(shown){shown.textContent=price;const old=el('s','sp-old',money(productInfo(product).amount));old.style.cssText='display:block;font-size:13px;font-weight:600;opacity:.7';shown.prepend?.(old)}
-     det.open=false;select(method);message('Coupon '+coupon.code+' aplicado: '+coupon.percent+'% off. You can pay now.');cta.focus?.();return;
-    }
+    if(useDiscount(disc)){det.open=false;select(method);message('Coupon '+coupon.code+' aplicado: '+coupon.percent+'% off. You can pay now.');cta.focus?.();return}
     // 2) código que libera o relatório sem cobrança: precisa do e-mail
     if(!emailOk()){needEmail('Enter your email to use the code.');return}
     const p={id:uuid(),token:random(),app:app.name,product,provider:'promo',answers:app.snapshot()};
@@ -254,7 +250,17 @@
     save(p);await check();
    }catch(e){message(e.message)}finally{busy=false;apply.disabled=false;cta.disabled=false}
   };
-  select('stripe');optBtns[0].focus();return true;
+  /* Desconto já conferido no servidor pela página (link de parceiro, ex.: Open Tennis): aplicado sozinho, sem digitar cupom.
+     O servidor confere de novo ao criar o pedido; aqui só mostramos o preço final antes de pagar. */
+  function useDiscount(disc){
+   if(!disc||disc.product!==product||disc.amount!==discounted(productInfo(product).amount,disc.percent))return false;
+   coupon={code:String(disc.code),percent:disc.percent,amount:disc.amount};price=money(disc.amount);
+   const shown=dialog?.querySelector('#payment-product-price');if(shown){shown.textContent=price;const old=el('s','sp-old',money(productInfo(product).amount));old.style.cssText='display:block;font-size:13px;font-weight:600;opacity:.7';shown.prepend?.(old)}
+   return true;
+  }
+  select('stripe');
+  if(options.offer&&useDiscount({product,...options.offer})){select(method);message((options.offer.label?'Discount '+options.offer.label:'Discount')+' aplicado: '+coupon.percent+'%. You pay '+price+'.');det.hidden=true}
+  optBtns[0].focus();return true;
  }
  /* kind 'edit': a correção única logo depois do pagamento (já existia).
     kind 'retest': refazer o teste uma vez dentro de retestDays depois do pagamento (RACKET: 90 dias), sem novo pagamento.
