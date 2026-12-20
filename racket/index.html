@@ -631,7 +631,9 @@ details.cmpbox[open]{background:var(--surface)}
 /* rodada 23: bloco da raquete atual e card do resultado em destaque (azul-petróleo bem claro, AA nos dois temas) */
 .curbox .curl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
 .curbox .rname{margin:2px 0 6px}.curbox .curv{margin:0}.curbox .curf{text-align:right}.curbox .fit{font-size:38px}
-.venda{border:2px solid var(--ball);background:color-mix(in srgb,var(--ball) 10%,var(--surface))}.venda h2{margin:0 0 12px;font:800 26px/1.15 'Archivo',var(--f-display)}
+.venda{border:0;background:#0E4D64;color:#FFFFFF}.venda .eyebrow{color:#DDF247}.venda .vlist svg{color:#DDF247}.venda .note{color:rgba(255,255,255,.85)}.venda b{color:#FFFFFF}
+.vcall{margin:16px 0 0;padding:18px;border-radius:16px;background:var(--surface);border:2px solid var(--pri);display:flex;flex-direction:column;gap:10px}.vcall .vq{margin:0;display:flex;gap:10px;align-items:center;font:800 26px/1.15 'Archivo',var(--f-display)}.vcall .vq svg{flex:none;width:28px;height:28px;color:var(--pri)}.vcall .vs{margin:0;font-size:16px;font-weight:600}.vcall .vbtn{margin-top:4px}@media (max-width:600px){.vcall .vq{font-size:21px}.vcall .vq svg{width:24px;height:24px}}
+.sr2 .freebadge{font-size:15px;padding:7px 14px}.venda h2{margin:0 0 12px;font:800 26px/1.15 'Archivo',var(--f-display)}
 .vlist{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px}.vlist li{display:flex;gap:12px;align-items:flex-start;font-size:16px;font-weight:600}.vlist svg{flex:none;width:24px;height:24px;color:var(--pri);margin-top:1px}
 .vbtn{width:100%}
 .cordal{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
@@ -861,7 +863,7 @@ details.more[open]>summary{margin-bottom:10px}
 <div id="modalRoot"></div>
 
 <script src="../assets/payments/config.js?v=20261118"></script>
-<script src="../assets/payments/client.js?v=20261215a"></script>
+<script src="../assets/payments/client.js?v=20261220a"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -1766,7 +1768,8 @@ function suaRaquete(){
     return `<section class="panel freecard sr2" aria-labelledby="srT"><p class="freebadge">Grátis</p>
       <h2 id="srT">Seu jogo: ${esc(archetype())}</h2>
       <p>O seu jogo pede principalmente <strong>${alvo}</strong>. ${A.cur==='other'?'Como a sua raquete não está no catálogo, o relatório compara as raquetes pelo que o seu jogo pede e traz a corda e a tensão para a sua também.':'Com isso, o motor comparou as '+RK.length+' raquetes do catálogo com o seu corpo, o seu braço e o seu jogo.'}</p>
-      <p class="srlock"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Quais raquetes entregam isso, com o match de cada uma, está no relatório.</span></p></section>`;
+      <div class="vcall"><p class="vq"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Quais raquetes entregam isso?</span></p><p class="vs">O ranking com o match de cada raquete para o seu jogo já está calculado. Falta só abrir.</p>
+      <button class="btn btn-go btn-hero vbtn" type="button" data-buy="2" data-position="preview_verdict">Confira aqui o seu relatório completo · ${PRECO_REL()}</button></div></section>`;
   }
   const prio=KEYS.slice().sort((a,b)=>T[b]-T[a]);
   let bom=prio.filter(k=>T[k]>=5.5&&c.ix[k]>=T[k]-.8).slice(0,2);
@@ -1782,7 +1785,8 @@ function suaRaquete(){
     <div class="two"><div><p class="eyebrow">O que ela traz para você</p><ul class="srl ok">${traz.map(x=>`<li>${x}.</li>`).join('')}</ul></div>
     <div><p class="eyebrow">Onde dá para melhorar</p><ul class="srl up">${melh.slice(0,3).map(x=>`<li>${x}.</li>`).join('')}</ul></div></div>
     ${curOldNote()?`<p class="note" style="margin:0">${curOldNote()}</p>`:''}
-    <p class="srlock"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Vale manter ou trocar? O veredito e o match da sua ${esc(c.model)} estão no relatório.</span></p></section>`;
+    <div class="vcall"><p class="vq"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Vale manter ou trocar a sua ${esc(c.model)}?</span></p><p class="vs">O veredito e o match dela para o seu jogo já estão calculados no seu relatório. Falta só abrir.</p>
+    <button class="btn btn-go btn-hero vbtn" type="button" data-buy="2" data-position="preview_verdict">Confira aqui o seu relatório completo · ${PRECO_REL()}</button></div></section>`;
 }
 function vendaCard(){
   const c=RES.c,P=pedidos(),alvo=jnE2(P.keys.map(k=>WANT_TXT[k]));
